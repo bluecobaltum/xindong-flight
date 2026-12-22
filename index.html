@@ -1,112 +1,1055 @@
 <!doctype html>
 <html lang="zh-CN">
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="心动飞行棋：无需登录的双人网页飞行棋，支持自定义萌宠与昵称、彩虹捷径、撞机对决、骰点特殊规则与四档氛围模式，手机电脑即开即玩。">
+<meta name="theme-color" content="#94d8ff">
+<meta property="og:type" content="website">
+<meta property="og:title" content="心动飞行棋 · 双人互动网页飞行棋">
+<meta property="og:description" content="无需登录，同一台设备轮流掷骰、撞机博弈、解锁四档氛围双人互动卡，支持自定义萌宠角色。">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%2394d8ff'/%3E%3Cpath d='M32 52Q7 34 16 20Q24 10 32 21Q40 10 48 20Q57 34 32 52Z' fill='%23ff6689' stroke='%23fff' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
 <title>心动飞行棋 · 双人小游戏</title>
 <style>
-*{box-sizing:border-box}body{margin:0;color:#384767;background:linear-gradient(#94d8ff,#caeeff 70%,#e6f7ff);min-height:100svh;font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-weight:700;display:grid;place-items:center;position:relative}
-button,input{color:inherit;font:inherit}button{cursor:pointer;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:.15s}button:enabled:hover{filter:brightness(1.035);transform:translateY(-2px)}button:enabled:active{transform:translateY(2px)}button:disabled{cursor:default}svg{overflow:visible;display:block}button svg{width:22px;height:22px}
+:root{
+  --page-text:#384767;
+  --page-bg:linear-gradient(#94d8ff,#caeeff 70%,#e6f7ff);
+  --surface:#fff;
+  --surface-shadow:0 .62cqw #96cce9,0 1.3cqw 2.7cqw #518bb533,inset 0 -3px #e4f4ff;
+  --surface-dialog-shadow:0 10px #96cce9,0 22px 42px #26527c3d,inset 0 -3px #e4f4ff;
+  --nav-bg:#ffffffed;
+  --nav-text:#486692;
+  --nav-shadow:0 4px #80c1e7;
+  --mode-bg:#ffffffed;
+  --mode-text:#425d8a;
+  --mode-shadow:0 4px #80c1e7;
+  --btn-bg:linear-gradient(#ff8da6,#ff638d);
+  --btn-lip:#df4873;
+  --btn-inset:#ffaabe;
+  --btn-glow:#ee759437;
+  --btn-text-shadow:0 2px #df487388;
+  --muted:#697993;
+  --divider:#dfe9f5;
+  --input-bg:#fff;
+  --input-border:#cbe2f5;
+  --input-text:#384767;
+  --pill-bg:#f2f8ff;
+  --pill-border:#d3e7fa;
+  --pill-text:#49648c;
+  --sheet-bg:#fbf9ff;
+  --sheet-border:#e6def4;
+  --sheet-text:#231c38;
+  --sheet-muted:#5d5470;
+  --sheet-card:#fff;
+  --sheet-card-border:#e2dbf2;
+  --sheet-card-hover:#fcfaff;
+  --sheet-card-active:#f4eeff;
+  --sheet-accent:#ff5c8a;
+  --sheet-close-bg:#eee9f7;
+  --sheet-close-text:#443957;
+  --tile-ring:#ff6689;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  color:var(--page-text);
+  background:var(--page-bg);
+  min-height:100svh;
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  font-weight:700;
+  display:grid;
+  place-items:center;
+  position:relative;
+  overflow-x:hidden;
+  -webkit-tap-highlight-color:transparent;
+}
+button,input{color:inherit;font:inherit}
+button{
+  cursor:pointer;
+  border:0;
+  background:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  transition:transform .15s ease,filter .15s ease,background-color .15s ease,border-color .15s ease,box-shadow .15s ease;
+  touch-action:manipulation;
+  user-select:none;
+}
+button:enabled:hover{filter:brightness(1.04);transform:translateY(-2px)}
+button:enabled:active{transform:translateY(2px)}
+button:disabled{cursor:default;opacity:.7}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2.5px solid #ff6689;outline-offset:2px}
+svg{overflow:visible;display:block}
+button svg{width:19px;height:19px;flex-shrink:0}
+
 #sky{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none}
-main{position:relative;width:min(1100px,94vw,138vh);padding:32px 0 46px;container-type:inline-size}
-header{position:relative;display:flex;align-items:center;justify-content:center;margin-bottom:3.2cqw}
-h1{margin:0;font-size:5cqw;letter-spacing:.035em;color:#39518a;font-weight:1000;-webkit-text-stroke:.17cqw currentColor;line-height:1.3;position:relative;filter:drop-shadow(0 .4cqw #71b6de);transform:rotate(-3deg)}
-h1:before{content:attr(data-title);position:absolute;inset:0;-webkit-text-stroke:1.25cqw white;z-index:-1}
-h1 span{color:#ff6689}h1 svg{position:absolute;width:5.3cqw;right:-5.4cqw;top:-.4cqw;transform:rotate(14deg)}h1 .star{width:3.8cqw;left:-4.8cqw;top:.5cqw}
-nav{position:absolute;right:0;display:flex;gap:12px}nav button,#reset{background:#ffffffed;color:#486692;border-radius:25px;height:43px;padding:0 16px;box-shadow:0 4px #80c1e7;font-size:15px}#sound,#reset{width:43px;padding:0}
-.layout{display:grid;grid-template-columns:69% 29%;gap:2%}
-.board,aside,dialog{background:#fff;border-radius:3cqw;box-shadow:0 .62cqw #96cce9,0 1.3cqw 2.7cqw #518bb533,inset 0 -3px #e4f4ff}
-.board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(6,1fr);gap:.6cqw;padding:1.38cqw;aspect-ratio:8/6;position:relative;align-self:center}
-.scene{position:relative;grid-area:2/2/6/8;background:#abe3ff;border-radius:1.7cqw;overflow:hidden;box-shadow:inset 0 3px 5px #529fcc45}
+
+main{
+  position:relative;
+  width:min(1120px,94vw,max(660px,138vh));
+  padding:26px 0 40px;
+  container-type:inline-size;
+  transition:opacity .28s ease;
+}
+body.gated main{opacity:0;pointer-events:none}
+
+/* Header */
+header{
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+  gap:12px;
+  margin-bottom:2.8cqw;
+  user-select:none;
+}
+#mode{
+  justify-self:start;
+  background:var(--mode-bg);
+  color:var(--mode-text);
+  border-radius:999px;
+  height:44px;
+  padding:0 14px 0 12px;
+  box-shadow:var(--mode-shadow);
+  font-size:14px;
+  white-space:nowrap;
+  max-width:100%;
+  gap:7px;
+}
+.mode-dot{font-size:16px;line-height:1}
+.mode-tier{
+  font-size:11px;
+  padding:2px 7px;
+  border-radius:999px;
+  background:rgba(255,99,141,.14);
+  color:#d93f6e;
+  font-weight:800;
+}
+.mode-caret{font-size:12px;opacity:.7;margin-left:-2px}
+h1{
+  grid-column:2;
+  justify-self:center;
+  margin:0;
+  font-size:4.8cqw;
+  letter-spacing:.035em;
+  color:#39518a;
+  font-weight:900;
+  -webkit-text-stroke:.16cqw currentColor;
+  line-height:1.3;
+  position:relative;
+  filter:drop-shadow(0 .4cqw #71b6de);
+  transform:rotate(-2.6deg);
+  white-space:nowrap;
+}
+h1:before{
+  content:attr(data-title);
+  position:absolute;
+  inset:0;
+  -webkit-text-stroke:1.22cqw #fff;
+  z-index:-1;
+}
+h1 span{color:#ff6689}
+h1 svg{position:absolute;width:5cqw;right:-5.1cqw;top:-.4cqw;transform:rotate(14deg);pointer-events:none}
+h1 .star{width:3.6cqw;left:-4.5cqw;top:.5cqw;transform:rotate(-10deg)}
+
+nav{justify-self:end;display:flex;align-items:center;gap:9px}
+nav button,#reset{
+  background:var(--nav-bg);
+  color:var(--nav-text);
+  border-radius:999px;
+  height:44px;
+  padding:0 14px;
+  box-shadow:var(--nav-shadow);
+  font-size:14px;
+  position:relative;
+  white-space:nowrap;
+}
+#sound,#log,#rosterBtn,#reset{width:44px;padding:0}
+.nav-badge{
+  position:absolute;
+  top:-4px;
+  right:-4px;
+  min-width:19px;
+  height:19px;
+  padding:0 5px;
+  border-radius:999px;
+  background:#ff5d87;
+  color:#fff;
+  font:800 11px/19px Arial,sans-serif;
+  box-shadow:0 2px 6px #d73a6955;
+}
+
+/* Main Grid */
+.layout{display:grid;grid-template-columns:68% 30%;gap:2%;align-items:stretch}
+.board,aside,dialog{
+  background:var(--surface);
+  border-radius:3cqw;
+  box-shadow:var(--surface-shadow);
+}
+.board{
+  display:grid;
+  grid-template-columns:repeat(8,1fr);
+  grid-template-rows:repeat(6,1fr);
+  gap:.6cqw;
+  padding:1.38cqw;
+  aspect-ratio:8/6;
+  position:relative;
+  align-self:center;
+  user-select:none;
+}
+
+/* Central Illustration & Legend */
+.scene{
+  position:relative;
+  grid-area:2/2/6/8;
+  background:#abe3ff;
+  border-radius:1.7cqw;
+  overflow:hidden;
+  box-shadow:inset 0 3px 5px #529fcc45;
+}
 .scene>svg{height:100%;width:100%}
-.legend{position:absolute;bottom:4.2%;left:5%;width:90%;display:flex;align-items:center;justify-content:space-evenly;border-radius:30px;padding:.68cqw 0;background:#fffffff2;box-shadow:0 .3cqw #a1cde677;font-size:1.22cqw}
-.legend span{display:flex;align-items:center;gap:.36cqw}.legend svg{width:2.1cqw;height:2.1cqw}
-.pink{--a:#ffe0e9;--b:#ffb5c9;--c:#ed658a}.blue{--a:#d7efff;--b:#a3d5ff;--c:#478fee}.gold{--a:#fff1b9;--b:#ffd77e;--c:#df953e}.purple{--a:#ede3ff;--b:#d0b7fc;--c:#9564d8}.mint{--a:#ccf6e9;--b:#8bdfcd;--c:#349c90}
-.tile{background:linear-gradient(#ffffff35,transparent),var(--a);border-radius:1.48cqw;position:relative;box-shadow:inset 0 -.42cqw var(--b),inset 0 0 0 .16cqw var(--b);display:grid;place-items:center;font-size:1.7cqw;font-weight:1000;color:var(--c)}
-.tile>svg{width:54%;height:54%;margin-top:6%}.tile small{position:absolute;top:6%;left:11%;font:bold 1.18cqw Arial}
-.tile.start,.tile.end{color:white;text-shadow:0 2px #0002;display:flex;flex-direction:column;gap:.12cqw;font-size:1.38cqw;padding-bottom:.4cqw}
-.start{--a:#5bb4ff;--b:#428edb}.end{--a:#ff85a1;--b:#ee6184}.tile.end svg{width:45%;height:45%;margin:0}
-.pawn{position:absolute;z-index:2;width:59%;top:14%;filter:drop-shadow(0 3px 2px #4b56864a);animation:land .3s ease-out}.pawn svg{width:100%}.pair0{left:-3%;top:5%;transform:rotate(-12deg)}.pair1{right:-4%;top:19%;transform:rotate(10deg)}
-@keyframes land{from{translate:0 -18%}to{translate:0}}
-aside{padding:2cqw;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between}
-.top,.row{display:flex;justify-content:space-between;align-items:center}.top{font-size:1.75cqw;padding:0 .25cqw}.top b{color:#ff6689;font-size:2.18cqw;font-family:Arial}
-#reset{background:#edf6ff;box-shadow:none;height:3.25cqw;width:3.25cqw}#reset svg{width:58%}
-.players{display:grid;gap:1.22cqw}.player{display:flex;gap:1.1cqw;padding:1.08cqw;align-items:center;border-radius:1.65cqw;border:.22cqw solid transparent;background:color-mix(in srgb,var(--a) 53%,white);text-align:left}
-.active{border-color:var(--c);box-shadow:0 .28cqw var(--b)}.player>svg{width:5.2cqw;height:5.2cqw}.details{flex:1;min-width:0}.row{font-size:1.52cqw}.row strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tag{background:var(--c);color:white;padding:.2cqw .68cqw;border-radius:30px;font-size:1.04cqw;white-space:nowrap}.meter{display:flex;align-items:center;gap:.75cqw;margin-top:.6cqw;font:bold 1.24cqw Arial;color:#697993}.track{height:.7cqw;background:white;border-radius:20px;flex:1}.track div{background:var(--c);height:100%;border-radius:20px}
-.bottom{border-top:2px dashed #dfe9f5;padding-top:1.6cqw;display:flex;flex-direction:column;align-items:center;gap:1.55cqw}
-#turn{font-size:1.55cqw}#turn b{color:var(--c)}#dice{width:8.3cqw;height:8.3cqw;filter:drop-shadow(0 .6cqw .4cqw #34466822)}
-.spin{animation:roll .26s linear infinite}@keyframes roll{50%{transform:translateY(-11%) rotate(180deg)}100%{transform:rotate(360deg)}}
-.primary{width:100%;color:white;background:linear-gradient(#ff8da6,#ff638d);box-shadow:0 .45cqw #df4873,0 .8cqw 1.2cqw #ee759437,inset 0 2px #ffaabe;border-radius:1.8cqw;min-height:5.54cqw;font-size:1.97cqw;font-weight:900;letter-spacing:.07em;text-shadow:0 2px #df487388;margin-bottom:.5cqw}.primary svg{width:2.65cqw;height:2.65cqw}
-dialog{border:none;width:min(390px,90vw);padding:30px;color:#384767;text-align:center;border-radius:30px}dialog::backdrop{background:#23457560;backdrop-filter:blur(5px)}dialog h2{margin:10px 0}dialog p{line-height:1.75;font-weight:500}dialog>svg{width:72px;margin:auto}dialog .primary{min-height:50px;font-size:18px;border-radius:16px;margin:10px 0;box-shadow:0 4px #df4873}dialog .secondary{margin-top:10px;color:#7283a3;padding:8px}dialog input{padding:12px;border-radius:12px;border:2px solid #cbe2f5;width:100%;margin-bottom:12px}dialog .task{font-weight:bold;font-size:19px}.rules{text-align:left;font-size:15px}
-@media(max-width:760px) and (orientation:portrait), (max-width:620px){
-main{width:min(95vw,570px);padding:24px 0}header{justify-content:flex-start;padding-left:8cqw;margin-bottom:5cqw}h1{font-size:7.4cqw}h1 svg{width:7cqw;right:-7cqw}h1 .star{width:5cqw;left:-6cqw}nav{gap:7px}nav button,#sound{font-size:12px;height:34px;padding:0 10px;gap:4px}#sound{width:34px;padding:0}nav svg,nav button svg{width:17px}
-.layout{display:flex;flex-direction:column;gap:4cqw}.board{width:100%;padding:1.7cqw;gap:.8cqw;border-radius:4cqw}.tile{border-radius:2.3cqw}.tile small{font-size:2cqw}.tile.start,.tile.end{font-size:2cqw}.legend{font-size:2.25cqw;padding:1.3cqw 0;left:3%;width:94%}.legend svg{width:3.6cqw;height:3.6cqw}.scene{border-radius:2.8cqw}
-aside{padding:4cqw;gap:3.5cqw;border-radius:5cqw}.top{font-size:4cqw}.top b{font-size:5cqw}#reset{width:8cqw;height:8cqw}.players{grid-template-columns:1fr 1fr;gap:2cqw}.player{gap:1.5cqw;padding:2cqw 1.4cqw;border-width:2px;border-radius:3.2cqw}.player>svg{width:10cqw;height:10cqw}.row{font-size:3.35cqw}.tag{font-size:2.35cqw;padding:.4cqw 1.1cqw}.meter{font-size:2.9cqw;margin-top:1.6cqw;gap:1.3cqw}.track{height:1.5cqw}
-.bottom{display:grid;grid-template-columns:18cqw 1fr;gap:1cqw 4cqw;padding-top:3cqw}#turn{font-size:3.5cqw;text-align:center}#dice{grid-area:1/1/3/2;width:18cqw;height:18cqw}.primary{font-size:4.6cqw;min-height:12cqw;border-radius:4cqw;box-shadow:0 1cqw #df4873}.primary svg{width:6cqw;height:6cqw}}
+.tile-tip{
+  position:absolute;
+  bottom:17.5%;
+  left:50%;
+  transform:translate(-50%,6px);
+  padding:.55cqw 1.35cqw;
+  border-radius:999px;
+  background:rgba(40,54,88,.9);
+  color:#fff;
+  font-size:1.24cqw;
+  white-space:nowrap;
+  max-width:92%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity .2s ease,transform .2s ease;
+  box-shadow:0 4px 14px rgba(18,30,58,.24);
+  z-index:3;
+}
+.tile-tip.show{opacity:1;transform:translate(-50%,0)}
+.legend{
+  position:absolute;
+  bottom:4%;
+  left:4.5%;
+  width:91%;
+  display:flex;
+  align-items:center;
+  justify-content:space-evenly;
+  border-radius:999px;
+  padding:.66cqw .55cqw;
+  background:#fffffff2;
+  box-shadow:0 .3cqw #a1cde677;
+  font-size:1.18cqw;
+  gap:.35cqw;
+}
+.legend span{display:flex;align-items:center;gap:.32cqw;white-space:nowrap}
+.legend svg{width:2cqw;height:2cqw;flex-shrink:0}
 
-.tile.start{justify-content:flex-end;padding-bottom:6%;font-size:1.24cqw}
-.tile.start .pawn{width:53%;top:6%}
-.tile.start .pair1{right:0;top:11%}
-.tile.start .pair0{left:0}
-.tile.end{justify-content:center}
-.tile.end svg{height:auto}
+/* Tiles */
+.pink{--a:#ffe0e9;--b:#ffb5c9;--c:#ed658a}
+.blue{--a:#d7efff;--b:#a3d5ff;--c:#478fee}
+.gold{--a:#fff1b9;--b:#ffd77e;--c:#df953e}
+.purple{--a:#ede3ff;--b:#d0b7fc;--c:#9564d8}
+.mint{--a:#ccf6e9;--b:#8bdfcd;--c:#349c90}
+
+.tile{
+  background:linear-gradient(#ffffff40,transparent),var(--a);
+  border-radius:1.48cqw;
+  position:relative;
+  box-shadow:inset 0 -.42cqw var(--b),inset 0 0 0 .16cqw var(--b);
+  display:grid;
+  place-items:center;
+  font-size:1.7cqw;
+  font-weight:900;
+  color:var(--c);
+  cursor:pointer;
+  transition:transform .16s ease,box-shadow .2s ease;
+}
+.tile:active{transform:scale(.96)}
+.tile>svg{width:54%;height:54%;margin-top:6%;pointer-events:none}
+.tile small{position:absolute;top:6%;left:11%;font:700 1.15cqw Arial,sans-serif;pointer-events:none}
+.jump-tag{
+  position:absolute;
+  bottom:7%;
+  right:7%;
+  font-style:normal;
+  font-size:.9cqw;
+  line-height:1;
+  padding:.22cqw .42cqw;
+  border-radius:999px;
+  background:rgba(255,255,255,.92);
+  color:#e0527d;
+  box-shadow:0 1px 3px rgba(50,60,90,.16);
+  pointer-events:none;
+}
+.tile.start,.tile.end{
+  color:#fff;
+  text-shadow:0 2px #0002;
+  display:flex;
+  flex-direction:column;
+  gap:.12cqw;
+}
+.tile.start{justify-content:flex-end;align-items:center;padding-bottom:6%;font-size:1.22cqw}
+.tile.end{justify-content:center;align-items:center;font-size:1.36cqw;padding-bottom:.4cqw}
+.start{--a:#5bb4ff;--b:#428edb;--c:#fff}
+.end{--a:#ff85a1;--b:#ee6184;--c:#fff}
+.tile.end svg{width:44%;height:auto;margin:0}
 .tile.end:has(.pawn)>svg,.tile.end:has(.pawn)>span{visibility:hidden}
-@media(max-width:760px) and (orientation:portrait),(max-width:620px){
-.tile.start{font-size:2.15cqw}
-#sky{display:none}
-body{background:radial-gradient(ellipse 24vw 9vw at 0 12%,#ffffff98 98%,transparent),radial-gradient(ellipse 18vw 11vw at 100% 5%,#ffffffa6 98%,transparent),radial-gradient(ellipse 40vw 24vw at 5% 100%,white 98%,transparent),radial-gradient(ellipse 50vw 28vw at 99% 98%,white 98%,transparent),linear-gradient(#94d8ff,#e6f7ff)}
+
+.tile.recent{
+  box-shadow:inset 0 -.42cqw var(--b),inset 0 0 0 .28cqw var(--tile-ring),0 0 0 .28cqw rgba(255,102,137,.28);
+  z-index:1;
+}
+.tile.encounter::after{
+  content:"💥";
+  position:absolute;
+  top:-16%;
+  right:-10%;
+  font-size:1.9cqw;
+  animation:heartPop .85s ease-out forwards;
+  pointer-events:none;
+  z-index:4;
+}
+@keyframes heartPop{
+  0%{opacity:0;transform:scale(.3) translateY(6px)}
+  40%{opacity:1;transform:scale(1.3) translateY(-4px)}
+  100%{opacity:0;transform:scale(.95) translateY(-18px)}
 }
 
-#mode{position:absolute;left:0;border:1px solid #fff9;border-radius:32px;color:#495887;background:#ffffffcf;padding:10px 16px;font-size:15px;box-shadow:0 4px #80c1e7}
-.night{color:#fbf5ff;background:radial-gradient(ellipse at 46% 95%,#854477 0,transparent 62%),linear-gradient(135deg,#151b43,#413474 58%,#181b47)}
-.night:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#fff 1px,transparent 1.6px),radial-gradient(#ffd3ef 1.1px,transparent 1.8px);background-size:109px 127px,163px 137px;background-position:5px 56px,22px 13px;opacity:.6}
-.night #sky{opacity:.17}
-.night .board,.night aside,.night dialog{background:#29274f;box-shadow:0 6px #181739,0 14px 28px #10092655,inset 0 0 0 2px #bcb2ff55}
-.night dialog{color:#fff7ff;background:linear-gradient(150deg,#42366c,#252046);padding:28px}
-.night dialog::backdrop{background:#100e2db3;backdrop-filter:blur(9px)}
-.night .legend{color:#3b3268}.night .player{background:#44436c}.night .player.active{background:color-mix(in srgb,var(--c) 20%,#332a52);box-shadow:none}
-.night .meter,.night dialog .secondary{color:#ded3f6}.night .track{background:#282743}.night .bottom{border-color:#ffffff30}
-.night h1{filter:drop-shadow(0 4px 12px #ea85ff70);color:#5d438e}.night h1 span{color:#ff5889}
-.night nav button,.night #reset,.night #mode{background:#484171;color:white;box-shadow:0 3px #211e48}
-.night .scene{background:#382e69}.night .scene>svg>rect{fill:url(#twilight)}
-.night .scene>svg>g:first-of-type{opacity:.24}
-.night .scene>svg>g[fill="#fff"]{opacity:.35}
-.night .scene>svg>path[fill="#d6f2ff"]{fill:#9488d6}
-.night .legend{box-shadow:0 3px #44367a55}
-.night dialog input{color:#332a52}
-.night dialog h2[class]{color:#ffb2d2!important}
-.gate{font-size:14px;text-align:left;display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #cfaff43d;border-radius:12px;background:#ffffff0a;margin:9px 0;cursor:pointer}
-.gate input{margin:0;width:20px;height:20px;accent-color:#ef5889}
-dialog .primary:disabled{opacity:.45}
-.badge{font:bold 18px Arial;display:inline-grid;place-items:center;color:#ffd8e8;border:2px solid #ff98bd;border-radius:50%;width:52px;height:52px}
-@media(max-width:760px) and (orientation:portrait),(max-width:620px){
-header{flex-wrap:wrap;justify-content:space-between;padding:0;row-gap:5cqw}
-h1{margin:0 30%;white-space:nowrap;text-align:center;order:-1;width:40%}
-nav,#mode{position:static}#mode{font-size:13px;padding:6px 12px;height:34px}
+/* Pawns */
+.pawn{
+  position:absolute;
+  z-index:2;
+  width:60%;
+  top:13%;
+  filter:drop-shadow(0 3px 2px #4b56864a);
+  pointer-events:none;
 }
-.after #mode,.after #roll{background:#9c3d83;color:white}.after dialog{max-height:85dvh;overflow:auto}
-dialog:has(.mode-sheet){box-sizing:border-box;width:min(560px,calc(100% - 32px));max-height:calc(100dvh - 32px);padding:24px;overflow:auto;text-align:left;color:#211a35;background:#faf8ff;border:1px solid #e4dcf2;border-radius:24px;box-shadow:0 18px 65px #1c123d50;overscroll-behavior:contain}
-.mode-sheet{display:grid;gap:16px}
+.pawn.hop{animation:hop .24s cubic-bezier(.22,1.15,.36,1)}
+.pawn svg{width:100%}
+.pair0{left:-4%;top:5%;transform:rotate(-11deg)}
+.pair1{right:-4%;top:19%;transform:rotate(10deg)}
+.tile.start .pawn{width:54%;top:6%}
+.tile.start .pair0{left:0}
+.tile.start .pair1{right:0;top:11%}
+@keyframes hop{
+  0%{translate:0 -26%;scale:.92 1.08}
+  65%{translate:0 3%;scale:1.05 .95}
+  100%{translate:0 0;scale:1}
+}
+
+/* Sidebar */
+aside{
+  padding:1.75cqw;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:space-between;
+  gap:.95cqw;
+  user-select:none;
+}
+.top,.row{display:flex;justify-content:space-between;align-items:center}
+.top{font-size:1.62cqw;padding:0 .15cqw;gap:.6cqw}
+.top b{color:#ff6689;font-size:2.02cqw;font-family:Arial,sans-serif}
+.top-right{display:flex;align-items:center;gap:.55cqw}
+.stat-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:.3cqw;
+  padding:.32cqw .78cqw;
+  border-radius:999px;
+  background:#fff1f6;
+  color:#e14a79;
+  font-size:1.18cqw;
+  font-weight:800;
+  white-space:nowrap;
+}
+#reset{background:#edf6ff;box-shadow:none;height:3.05cqw;width:3.05cqw}
+#reset svg{width:56%;height:56%}
+
+.players{display:grid;gap:.95cqw}
+.player{
+  display:flex;
+  gap:.95cqw;
+  padding:.92cqw;
+  align-items:center;
+  border-radius:1.6cqw;
+  border:.22cqw solid transparent;
+  background:color-mix(in srgb,var(--a) 53%,#fff);
+  text-align:left;
+  width:100%;
+  position:relative;
+}
+.player.active{border-color:var(--c);box-shadow:0 .26cqw var(--b)}
+.player>svg{width:4.8cqw;height:4.8cqw;flex-shrink:0}
+.details{flex:1;min-width:0}
+.row{font-size:1.45cqw;gap:.45cqw}
+.row strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{
+  background:var(--c);
+  color:#fff;
+  padding:.16cqw .62cqw;
+  border-radius:999px;
+  font-size:.98cqw;
+  white-space:nowrap;
+  flex-shrink:0;
+}
+.meter{
+  display:flex;
+  align-items:center;
+  gap:.6cqw;
+  margin-top:.45cqw;
+  font:700 1.16cqw Arial,sans-serif;
+  color:var(--muted);
+}
+.track{height:.62cqw;background:#fff;border-radius:999px;flex:1;overflow:hidden}
+.track div{background:var(--c);height:100%;border-radius:999px;transition:width .24s ease}
+.p-sub{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-top:.4cqw;
+  font-size:1.05cqw;
+  color:var(--muted);
+  gap:.4cqw;
+}
+.layer-pips{display:inline-flex;align-items:center;gap:.24cqw;letter-spacing:.02em}
+.pip-off{opacity:.25;filter:grayscale(1)}
+
+/* Quick Rule & Wish Bar */
+.quick-bar{display:grid;grid-template-columns:1fr auto;gap:.65cqw}
+.pill-btn{
+  padding:.64cqw .92cqw;
+  border-radius:1.2cqw;
+  background:var(--pill-bg);
+  border:1.5px solid var(--pill-border);
+  color:var(--pill-text);
+  font-size:1.15cqw;
+  font-weight:700;
+  white-space:nowrap;
+  min-width:0;
+}
+.pill-btn.wish-btn{justify-content:flex-start;border-style:dashed}
+.pill-btn.wish-btn.has-wish{border-style:solid}
+.pill-btn.wish-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill-btn.rule-on{background:#fff0f5;border-color:#ffc4d7;color:#d63f6d}
+
+/* Dice & Action Area */
+.bottom{
+  border-top:2px dashed var(--divider);
+  padding-top:1.2cqw;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:1.05cqw;
+}
+#turn{font-size:1.48cqw;text-align:center}
+#turn b{color:var(--c)}
+.dice-btn{padding:0;border-radius:2cqw;background:none}
+.dice-btn:disabled{opacity:1}
+#dice{
+  width:7.4cqw;
+  height:7.4cqw;
+  filter:drop-shadow(0 .55cqw .4cqw #34466824);
+  transition:transform .2s ease;
+}
+.dice-btn:enabled:hover #dice{transform:scale(1.06) rotate(-4deg)}
+.spin{animation:roll .24s linear infinite}
+.settle{animation:settle .28s cubic-bezier(.22,1.35,.36,1)}
+@keyframes roll{50%{transform:translateY(-11%) rotate(180deg)}100%{transform:rotate(360deg)}}
+@keyframes settle{0%{transform:scale(.84) rotate(-8deg)}60%{transform:scale(1.1) rotate(4deg)}100%{transform:scale(1)}}
+
+.primary{
+  width:100%;
+  color:#fff;
+  background:var(--btn-bg);
+  box-shadow:0 .42cqw var(--btn-lip),0 .75cqw 1.15cqw var(--btn-glow),inset 0 2px var(--btn-inset);
+  border-radius:1.7cqw;
+  min-height:5cqw;
+  font-size:1.85cqw;
+  font-weight:900;
+  letter-spacing:.07em;
+  text-shadow:var(--btn-text-shadow);
+  margin-bottom:.3cqw;
+}
+.primary svg{width:2.4cqw;height:2.4cqw}
+
+/* Dialogs */
+dialog{
+  border:none;
+  width:min(430px,92vw);
+  max-height:88dvh;
+  overflow:auto;
+  padding:26px 24px;
+  color:var(--page-text);
+  text-align:center;
+  border-radius:28px;
+  box-shadow:var(--surface-dialog-shadow);
+  overscroll-behavior:contain;
+}
+dialog::backdrop{background:#1b31586b;backdrop-filter:blur(7px)}
+dialog h2{margin:8px 0 6px;font-size:22px;line-height:1.3}
+dialog h2:focus{outline:none}
+dialog p{line-height:1.68;font-weight:500;margin:8px 0}
+dialog>svg,.card-body>svg{width:64px;height:64px;margin:0 auto}
+dialog .primary{
+  min-height:48px;
+  font-size:16.5px;
+  border-radius:16px;
+  margin:14px 0 6px;
+  box-shadow:0 4px var(--btn-lip),inset 0 2px var(--btn-inset);
+}
+dialog .primary:disabled{opacity:.42}
+dialog .secondary{
+  color:var(--muted);
+  padding:10px 14px;
+  border-radius:12px;
+  font-size:14px;
+  min-height:40px;
+}
+dialog .secondary:enabled:hover{background:rgba(128,150,185,.12);filter:none}
+dialog input[type="text"],dialog input:not([type]){
+  padding:11px 14px;
+  border-radius:14px;
+  border:2px solid var(--input-border);
+  background:var(--input-bg);
+  color:var(--input-text);
+  width:100%;
+  margin:6px 0;
+  font-size:15.5px;
+}
+dialog .meta{font-size:13px;color:var(--muted);margin:4px 0 10px}
+dialog .task{font-weight:700;font-size:18px;line-height:1.68;margin:12px 0;user-select:text}
+dialog .hint{font-size:12.5px;color:var(--muted);margin-top:6px}
+.rules{text-align:left;font-size:14px;line-height:1.7}
+.rules p{margin:7px 0}
+.card-body{animation:cardIn .22s ease-out}
+@keyframes cardIn{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+
+/* Event Ribbons inside Card */
+.event-stack{display:grid;gap:8px;margin:8px 0 6px}
+.event-box{
+  text-align:left;
+  padding:10px 13px;
+  border-radius:15px;
+  font-size:13.5px;
+  line-height:1.55;
+  border:1.5px solid #ffd0df;
+  background:#fff4f8;
+  color:#9d2d57;
+}
+.event-box.gold-box{border-color:#ffe19c;background:#fff9e8;color:#935c0e}
+.event-box strong{display:block;font-size:13.5px;margin-bottom:2px}
+
+/* Built-in Countdown Timer */
+.timer-box{
+  margin:12px 0 6px;
+  padding:10px 13px;
+  border-radius:16px;
+  background:#f3f8ff;
+  border:1px solid #d8e9fa;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.timer-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.timer-display{font:800 19px/1 Arial,sans-serif;letter-spacing:.04em;display:flex;align-items:center;gap:6px}
+.timer-display small{font-size:12px;font-weight:700;color:var(--muted)}
+.timer-actions{display:flex;gap:6px}
+.timer-btn{
+  padding:7px 13px;
+  border-radius:999px;
+  font-size:13px;
+  min-height:34px;
+  background:#ff6689;
+  color:#fff;
+  box-shadow:0 2px #d7446a;
+}
+.timer-btn.ghost{background:rgba(120,145,180,.15);color:var(--page-text);box-shadow:none}
+.timer-track{height:6px;border-radius:999px;background:rgba(120,145,180,.18);overflow:hidden}
+.timer-fill{height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#ff8da6,#ff638d);transition:width .25s linear}
+.timer-box.done .timer-display{color:#2a9d77}
+.timer-box.done .timer-fill{background:#3bc298}
+
+.btn-row{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px}
+.btn-row .secondary{flex:1 1 110px}
+
+/* Character Customizer Modal */
+.roster-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 12px}
+.roster-tab{
+  padding:8px 10px;
+  border-radius:14px;
+  background:#f2f6fc;
+  border:2px solid transparent;
+  font-size:14px;
+  gap:8px;
+}
+.roster-tab svg{width:28px;height:28px}
+.roster-tab.active{background:#fff0f5;border-color:#ff789b;color:#c93765}
+.name-row{display:flex;gap:8px;align-items:center;margin:6px 0 12px}
+.name-row input{margin:0;flex:1}
+.mini-btn{
+  padding:0 12px;
+  height:44px;
+  border-radius:13px;
+  background:#edf6ff;
+  color:#486692;
+  font-size:13px;
+  white-space:nowrap;
+  flex-shrink:0;
+}
+.pet-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 10px}
+.pet-opt{
+  flex-direction:column;
+  gap:4px;
+  padding:8px 4px;
+  border-radius:15px;
+  border:2px solid transparent;
+  background:#f6f9fe;
+  font-size:11.5px;
+  position:relative;
+}
+.pet-opt svg{width:44px;height:44px}
+.pet-opt.selected{border-color:#ff6689;background:#fff0f5;color:#c93765}
+.pet-opt.other::after{
+  content:"对方";
+  position:absolute;
+  top:4px;
+  right:4px;
+  font-size:9.5px;
+  padding:1px 5px;
+  border-radius:999px;
+  background:rgba(72,102,146,.16);
+  color:#486692;
+}
+
+/* Wish & Rule & Journal Styles */
+.wish-chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:6px 0 10px}
+.wish-chip{padding:6px 12px;border-radius:999px;background:#edf6ff;color:#486692;font-size:12.5px;min-height:34px}
+.wish-highlight{
+  margin:12px 0;
+  padding:12px 14px;
+  border-radius:16px;
+  background:#fff4f8;
+  border:1.5px solid #ffc9dc;
+  color:#a8335d;
+  font-size:14.5px;
+  line-height:1.55;
+}
+.rule-list{text-align:left;display:grid;gap:8px;margin:12px 0}
+.rule-item{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  padding:10px 12px;
+  border-radius:14px;
+  background:#f5f9ff;
+  border:1px solid #dfecfa;
+  font-size:13.5px;
+  line-height:1.5;
+}
+.rule-badge{
+  flex:0 0 auto;
+  min-width:44px;
+  padding:3px 7px;
+  border-radius:9px;
+  background:#ffe4ed;
+  color:#cc3b6a;
+  font-size:12px;
+  font-weight:800;
+  text-align:center;
+}
+.toggle-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:11px 14px;
+  border-radius:15px;
+  background:#f2f7ff;
+  margin-top:10px;
+  font-size:14px;
+  cursor:pointer;
+}
+.toggle-row input{width:20px;height:20px;accent-color:#ff5c8a;margin:0}
+
+.journal-list{text-align:left;display:grid;gap:9px;margin:12px 0 8px;max-height:46dvh;overflow:auto;padding-right:2px}
+.journal-item{padding:10px 13px;border-radius:14px;background:#f6faff;border:1px solid #deecf9}
+.journal-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--muted);margin-bottom:4px}
+.journal-pill{padding:2px 8px;border-radius:999px;font-size:11.5px;background:#ffe3ec;color:#c8436d}
+.journal-pill.enc{background:#fff0c7;color:#a56510}
+.journal-text{font-size:13.5px;line-height:1.55;font-weight:600;user-select:text}
+.journal-empty{padding:20px 8px;color:var(--muted);font-size:14.5px}
+
+/* 18+ One-time Entry Gate */
+.gate{
+  font-size:14px;
+  text-align:left;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:11px 13px;
+  border:1px solid rgba(255,220,242,.24);
+  border-radius:14px;
+  background:rgba(255,255,255,.07);
+  margin:9px 0;
+  cursor:pointer;
+  line-height:1.45;
+}
+.gate input{margin:0;width:20px;height:20px;accent-color:#ef5889;flex-shrink:0}
+.badge{
+  font:800 18px/1 Arial,sans-serif;
+  display:inline-grid;
+  place-items:center;
+  color:#ffd8e8;
+  border:2px solid #ff98bd;
+  border-radius:50%;
+  width:52px;
+  height:52px;
+}
+
+/* Redesigned Mode Hub Sheet */
+dialog:has(.mode-sheet){
+  width:min(620px,calc(100% - 28px));
+  max-height:calc(100dvh - 28px);
+  padding:22px;
+  text-align:left;
+  color:var(--sheet-text);
+  background:var(--sheet-bg);
+  border:1px solid var(--sheet-border);
+  border-radius:26px;
+  box-shadow:0 20px 68px #180f3855;
+}
+.mode-sheet{display:grid;gap:14px}
 .mode-sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-dialog .mode-sheet h2{font-size:23px;line-height:1.25;margin:0 0 5px;letter-spacing:0}
-dialog .mode-sheet p{margin:0;line-height:1.45;font-size:13px;color:#59516a}
-.mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-dialog .mode-card,dialog .mode-close{margin:0;width:auto;min-height:44px;font-family:inherit;box-shadow:none}
-dialog .mode-card{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px;text-align:left;border:1px solid #dfd8ef;border-radius:15px;background:#fff;color:#211a35;cursor:pointer}
-dialog .mode-card:hover{border-color:#9274cd;background:#fcfaff}
-dialog .mode-card:focus-visible,dialog .mode-close:focus-visible{outline:2px solid #8057cd;outline-offset:2px}
-dialog .mode-card[aria-current=true]{border-color:#8057cd;background:#f3ecff}
-.mode-card-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:var(--mode-bg);color:var(--mode-fg);font-size:19px}
-.mode-card-copy{min-width:0;display:grid;gap:4px}
-.mode-card-title{display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:15px;font-weight:750;line-height:1.25}
-.mode-card-desc{font-size:12px;font-weight:500;color:#59516a;line-height:1.45}
-.mode-card-age{background:#f0e8ff;color:#563788;border-radius:5px;font-size:10px;line-height:1.5;padding:0 4px}
-.mode-card-end{color:#593b83;font-size:12px;white-space:nowrap}
-dialog .mode-close{display:grid;place-items:center;flex:0 0 44px;height:44px;border-radius:12px;border:0;background:#eee8f7;color:#443957;padding:0;font-size:22px;cursor:pointer}
-dialog .mode-sheet .mode-foot{border-top:1px solid #e7e0f1;padding-top:12px}
-@media(max-width:520px){dialog:has(.mode-sheet){width:100%;max-width:none;margin:auto 0 0;border-radius:25px 25px 0 0;padding:17px 16px max(18px,env(safe-area-inset-bottom));max-height:min(90dvh,640px)}.mode-grid{grid-template-columns:minmax(0,1fr);gap:8px}dialog .mode-card{min-height:60px;padding:9px 11px}.mode-sheet{gap:12px}#mode{min-height:44px;height:auto}}
+dialog .mode-sheet h2{font-size:21px;line-height:1.25;margin:0 0 4px}
+dialog .mode-sheet p{margin:0;line-height:1.45;font-size:13px;color:var(--sheet-muted)}
+.mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+dialog .mode-card,dialog .mode-close,dialog .sheet-action{margin:0;width:auto;min-height:42px;font-family:inherit;box-shadow:none}
+dialog .mode-card{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:9px;
+  padding:13px;
+  text-align:left;
+  border:1.5px solid var(--sheet-card-border);
+  border-radius:18px;
+  background:var(--sheet-card);
+  color:var(--sheet-text);
+  position:relative;
+}
+dialog .mode-card:hover{border-color:var(--sheet-accent);background:var(--sheet-card-hover);transform:translateY(-2px)}
+dialog .mode-card[aria-current=true]{border-color:var(--sheet-accent);background:var(--sheet-card-active)}
+.mc-top{display:flex;align-items:center;gap:10px}
+.mode-card-icon{
+  display:grid;
+  place-items:center;
+  width:40px;
+  height:40px;
+  border-radius:13px;
+  background:var(--mode-bg);
+  color:var(--mode-fg);
+  font-size:20px;
+  flex-shrink:0;
+}
+.mc-head{flex:1;min-width:0}
+.mode-card-title{display:flex;align-items:center;gap:6px;font-size:15.5px;font-weight:800;line-height:1.2}
+.mc-heat{display:flex;align-items:center;gap:3px;margin-top:4px;font-size:11px;color:var(--sheet-muted)}
+.heat-dot{width:14px;height:5px;border-radius:999px;background:rgba(130,120,160,.2)}
+.heat-dot.on{background:var(--mc-bar,#ff6689)}
+.mode-card-age{background:rgba(255,96,142,.14);color:#c83363;border-radius:6px;font-size:10px;line-height:1.5;padding:0 5px;font-weight:800}
+.mc-status{font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(130,120,160,.12);color:var(--sheet-muted);white-space:nowrap}
+dialog .mode-card[aria-current=true] .mc-status{background:var(--sheet-accent);color:#fff}
+.mode-card-desc{font-size:12.5px;font-weight:500;color:var(--sheet-muted);line-height:1.45}
+.mc-tags{display:flex;flex-wrap:wrap;gap:5px}
+.mc-tag{
+  font-size:11px;
+  font-weight:700;
+  padding:3px 7px;
+  border-radius:8px;
+  background:rgba(130,120,160,.1);
+  color:var(--sheet-text);
+}
+dialog .mode-close{
+  display:grid;
+  place-items:center;
+  flex:0 0 40px;
+  height:40px;
+  border-radius:12px;
+  background:var(--sheet-close-bg);
+  color:var(--sheet-close-text);
+  padding:0;
+  font-size:22px;
+}
+.mode-sheet-foot{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+  border-top:1px solid var(--sheet-border);
+  padding-top:12px;
+}
+.sheet-action{
+  padding:8px 14px;
+  border-radius:999px;
+  background:rgba(255,99,141,.13);
+  color:#d93f6e;
+  font-size:13px;
+  font-weight:800;
+}
+
+/* Confetti Layer */
+.confetti-layer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.confetti-piece{
+  position:absolute;
+  top:-24px;
+  font-size:20px;
+  animation:confettiFall var(--dur,2.4s) cubic-bezier(.2,.7,.3,1) var(--delay,0s) forwards;
+}
+@keyframes confettiFall{
+  0%{opacity:1;transform:translate3d(0,0,0) rotate(0deg) scale(.8)}
+  80%{opacity:1}
+  100%{opacity:0;transform:translate3d(var(--dx,0px),102vh,0) rotate(var(--rot,360deg)) scale(1.1)}
+}
+
+/* Night & Adult Themes */
+body.night{
+  --page-text:#fbf5ff;
+  --page-bg:radial-gradient(ellipse at 46% 95%,#854477 0,transparent 62%),linear-gradient(135deg,#151b43,#3a2f6b 58%,#181b47);
+  --surface:#27244b;
+  --surface-shadow:0 6px #161433,0 14px 28px #0d072066,inset 0 0 0 1.5px rgba(255,222,244,.16);
+  --surface-dialog-shadow:0 12px #141230,0 24px 48px #08041788,inset 0 0 0 1.5px rgba(255,222,244,.18);
+  --nav-bg:#3e3768;
+  --nav-text:#fff5fb;
+  --nav-shadow:0 3px #1e1a40;
+  --mode-bg:#463e6e;
+  --mode-text:#fff6fb;
+  --mode-shadow:0 3px #211d44;
+  --btn-bg:linear-gradient(#ff7d9e,#e84c7c);
+  --btn-lip:#b52d59;
+  --btn-inset:#ffb3c7;
+  --btn-glow:#e84c7c3d;
+  --btn-text-shadow:0 2px #8f1d4588;
+  --muted:#d4c9ea;
+  --divider:rgba(255,255,255,.16);
+  --input-bg:#1c1938;
+  --input-border:rgba(255,220,242,.28);
+  --input-text:#fff7fc;
+  --pill-bg:rgba(255,255,255,.07);
+  --pill-border:rgba(255,214,238,.22);
+  --pill-text:#f6e9ff;
+  --sheet-bg:#242044;
+  --sheet-border:rgba(255,222,244,.16);
+  --sheet-text:#fff5fb;
+  --sheet-muted:#cfc5e6;
+  --sheet-card:#302b59;
+  --sheet-card-border:rgba(255,222,244,.14);
+  --sheet-card-hover:#3a3369;
+  --sheet-card-active:#493875;
+  --sheet-accent:#ff8cb2;
+  --sheet-close-bg:#3c3566;
+  --sheet-close-text:#fff2fa;
+  --tile-ring:#ff8fb3;
+}
+body.mode-after{
+  --mode-bg:#7a3466;
+  --mode-shadow:0 3px #3e1736;
+  --btn-bg:linear-gradient(#cf5d9f,#9e3978);
+  --btn-lip:#6f2153;
+  --btn-inset:#eb9bcc;
+  --btn-glow:#9e397848;
+  --btn-text-shadow:0 2px #52143d88;
+}
+body.mode-play{
+  --mode-bg:#8d2c52;
+  --mode-shadow:0 3px #47122a;
+  --btn-bg:linear-gradient(#e45781,#b72e59);
+  --btn-lip:#7e193b;
+  --btn-inset:#f697b5;
+  --btn-glow:#b72e5948;
+  --btn-text-shadow:0 2px #5c102a88;
+}
+
+body.night::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background-image:radial-gradient(#fff 1px,transparent 1.6px),radial-gradient(#ffd3ef 1.1px,transparent 1.8px);
+  background-size:109px 127px,163px 137px;
+  background-position:5px 56px,22px 13px;
+  opacity:.55;
+}
+body.night #sky{opacity:.14}
+body.night .mode-tier{background:rgba(255,150,188,.22);color:#ffd5e6}
+body.night h1{color:#ffeaf4;filter:drop-shadow(0 4px 14px #ea7cb866)}
+body.night h1:before{-webkit-text-stroke:1.22cqw #31255a}
+body.night h1 span{color:#ff78a2}
+body.night .scene{background:#342a63}
+body.night .scene>svg>rect{fill:url(#twilight)}
+body.night .scene>svg>g:first-of-type{opacity:.24}
+body.night .scene>svg>g[fill="#fff"]{opacity:.32}
+body.night .scene>svg>path[fill="#d6f2ff"]{fill:#8a7ec9}
+body.night .legend{
+  background:rgba(24,20,48,.86);
+  color:#f7efff;
+  border:1px solid rgba(255,222,244,.16);
+  box-shadow:0 .3cqw rgba(10,6,28,.45);
+}
+body.night .tile-tip{background:rgba(16,12,36,.92);border:1px solid rgba(255,222,244,.2)}
+body.night .jump-tag{background:rgba(28,22,56,.92);color:#ff9ec0;border:1px solid rgba(255,160,196,.3)}
+body.night .stat-chip{background:rgba(255,120,165,.18);color:#ffbfd7}
+body.night .pill-btn.rule-on{background:rgba(255,112,158,.2);border-color:rgba(255,155,190,.35);color:#ffd5e5}
+
+body.night .pink{--a:#4c2d4d;--b:#331c36;--c:#ff9eb8}
+body.night .blue{--a:#263c65;--b:#1a2a4a;--c:#92cbff}
+body.night .gold{--a:#4e3e30;--b:#372b20;--c:#ffd57d}
+body.night .purple{--a:#3b3161;--b:#292147;--c:#dcc6ff}
+body.night .mint{--a:#21454e;--b:#163038;--c:#82e6d4}
+body.night .start{--a:#3b7bd6;--b:#2656a3;--c:#fff}
+body.night .end{--a:#d94c7a;--b:#a52c56;--c:#fff}
+body.night .tile{
+  background:linear-gradient(180deg,rgba(255,255,255,.1),transparent),var(--a);
+  box-shadow:inset 0 -.42cqw var(--b),inset 0 0 0 .14cqw rgba(255,255,255,.14);
+}
+body.night .tile.recent{
+  box-shadow:inset 0 -.42cqw var(--b),inset 0 0 0 .28cqw var(--tile-ring),0 0 0 .3cqw rgba(255,143,179,.3);
+}
+body.night .player{background:#3a3763}
+body.night .player.active{background:color-mix(in srgb,var(--c) 20%,#302952);box-shadow:none}
+body.night .track{background:#211e3d}
+body.night #reset{background:#3c3566;color:#fff5fb}
+body.night dialog{color:#fff7fc;background:linear-gradient(155deg,#3a3063,#231e42)}
+body.night dialog::backdrop{background:#0e0b26b8;backdrop-filter:blur(9px)}
+body.night dialog h2[class]{color:#ffb8d4!important}
+body.night dialog .secondary:enabled:hover{background:rgba(255,255,255,.09)}
+body.night .event-box{background:rgba(255,120,166,.14);border-color:rgba(255,155,190,.3);color:#ffe2ed}
+body.night .event-box.gold-box{background:rgba(255,205,115,.14);border-color:rgba(255,213,125,.3);color:#ffeaaf}
+body.night .timer-box{background:rgba(255,255,255,.07);border-color:rgba(255,222,244,.16)}
+body.night .timer-btn.ghost{background:rgba(255,255,255,.12);color:#fff5fb}
+body.night .timer-track{background:rgba(255,255,255,.14)}
+body.night .roster-tab{background:rgba(255,255,255,.07);color:#f3e9ff}
+body.night .roster-tab.active{background:rgba(255,120,165,.22);border-color:#ff8db4;color:#fff}
+body.night .mini-btn,body.night .wish-chip{background:rgba(255,255,255,.11);color:#ffe9f5}
+body.night .pet-opt{background:rgba(255,255,255,.06);color:#f0e7ff}
+body.night .pet-opt.selected{background:rgba(255,120,165,.22);border-color:#ff8db4;color:#fff}
+body.night .pet-opt.other::after{background:rgba(255,255,255,.16);color:#efe6ff}
+body.night .rule-item,body.night .toggle-row,body.night .journal-item{background:rgba(255,255,255,.06);border-color:rgba(255,222,244,.14)}
+body.night .rule-badge,body.night .journal-pill{background:rgba(255,135,175,.22);color:#ffd0e2}
+body.night .journal-pill.enc{background:rgba(255,213,125,.2);color:#ffe29d}
+body.night .wish-highlight{background:rgba(255,125,168,.15);border-color:rgba(255,155,190,.3);color:#ffe4ef}
+body.night .mode-card-age{background:rgba(255,150,184,.2);color:#ffd4e4}
+body.night .mc-tag{background:rgba(255,255,255,.09);color:#f4ecff}
+body.night .sheet-action{background:rgba(255,140,178,.2);color:#ffd4e5}
+
+/* Compact Header via Container Query */
+@container (max-width:740px){
+  header{grid-template-columns:auto 1fr;row-gap:12px;margin-bottom:3.4cqw}
+  h1{grid-column:1/-1;grid-row:1;justify-self:center;font-size:6.8cqw}
+  h1 svg{width:6.6cqw;right:-6.7cqw}
+  h1 .star{width:4.8cqw;left:-5.8cqw}
+  #mode{grid-column:1;grid-row:2;height:40px;padding:0 12px;font-size:13px}
+  nav{grid-column:2;grid-row:2;gap:7px}
+  nav button{height:40px;padding:0 11px;font-size:13px}
+  #sound,#log,#rosterBtn{width:40px;padding:0}
+}
+
+/* Mobile Portrait & Small Screens */
+@media (max-width:760px) and (orientation:portrait), (max-width:620px){
+  #sky{display:none}
+  body:not(.night){
+    background:
+      radial-gradient(ellipse 24vw 9vw at 0 12%,#ffffff98 98%,transparent),
+      radial-gradient(ellipse 18vw 11vw at 100% 5%,#ffffffa6 98%,transparent),
+      radial-gradient(ellipse 40vw 24vw at 5% 100%,#fff 98%,transparent),
+      radial-gradient(ellipse 50vw 28vw at 99% 98%,#fff 98%,transparent),
+      linear-gradient(#94d8ff,#e6f7ff);
+  }
+  main{width:min(95vw,570px);padding:18px 0 30px}
+  .layout{display:flex;flex-direction:column;gap:3.8cqw}
+  .board{width:100%;padding:1.7cqw;gap:.8cqw;border-radius:4cqw}
+  .tile{border-radius:2.3cqw}
+  .tile small{font-size:2cqw}
+  .jump-tag{font-size:1.65cqw;padding:.35cqw .7cqw}
+  .tile.start{font-size:2.1cqw}
+  .tile.end{font-size:2cqw}
+  .tile-tip{font-size:2.4cqw;padding:1.1cqw 2.6cqw}
+  .legend{font-size:2.1cqw;padding:1.2cqw .8cqw;left:3%;width:94%}
+  .legend svg{width:3.2cqw;height:3.2cqw}
+  .scene{border-radius:2.8cqw}
+
+  aside{padding:3.8cqw;gap:3cqw;border-radius:5cqw}
+  .top{font-size:3.8cqw}
+  .top b{font-size:4.7cqw}
+  .stat-chip{font-size:2.8cqw;padding:.8cqw 2cqw}
+  #reset{width:8.4cqw;height:8.4cqw}
+  .players{grid-template-columns:1fr 1fr;gap:2cqw}
+  .player{gap:1.4cqw;padding:1.9cqw 1.3cqw;border-width:2px;border-radius:3.2cqw}
+  .player>svg{width:9.5cqw;height:9.5cqw}
+  .row{font-size:3.2cqw}
+  .tag{font-size:2.2cqw;padding:.35cqw 1cqw}
+  .meter{font-size:2.7cqw;margin-top:1.3cqw;gap:1.1cqw}
+  .track{height:1.4cqw}
+  .p-sub{font-size:2.45cqw;margin-top:1cqw}
+  .quick-bar{gap:2cqw}
+  .pill-btn{font-size:2.9cqw;padding:1.9cqw 2.4cqw;border-radius:2.7cqw}
+
+  .bottom{display:grid;grid-template-columns:18cqw 1fr;gap:1.2cqw 3.6cqw;padding-top:2.8cqw;align-items:center}
+  #turn{font-size:3.4cqw;text-align:center}
+  .dice-btn{grid-area:1/1/3/2}
+  #dice{width:18cqw;height:18cqw}
+  .primary{font-size:4.4cqw;min-height:11.8cqw;border-radius:3.8cqw;box-shadow:0 1cqw var(--btn-lip),inset 0 2px var(--btn-inset)}
+  .primary svg{width:5.6cqw;height:5.6cqw}
+}
+
+/* Bottom Sheet on Phones */
+@media (max-width:520px){
+  #mode,nav button{height:40px;min-height:40px}
+  #sound,#log,#rosterBtn{width:40px}
+  .mode-tier{display:none}
+  dialog:has(.mode-sheet){
+    width:100%;
+    max-width:none;
+    margin:auto 0 0;
+    border-radius:25px 25px 0 0;
+    padding:18px 15px max(18px,env(safe-area-inset-bottom));
+    max-height:min(90dvh,680px);
+  }
+  .mode-grid{grid-template-columns:minmax(0,1fr);gap:9px}
+  dialog .mode-card{padding:11px 12px}
+  .mode-sheet{gap:11px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
 </style>
+</head>
 <body>
-<script>const mode=new URLSearchParams(location.search).get("mode");const play=mode==="play",after=play||mode==="after",night=after||mode==="night";document.body.classList.toggle("night",night);document.body.classList.toggle("after",after)</script>
-<svg width="0" height="0" style="position:absolute"><defs>
+<script>
+(()=>{
+  const p=new URLSearchParams(location.search).get('mode')
+  const active=['day','night','after','play'].includes(p)?p:'day'
+  const isNight=active!=='day'
+  document.body.classList.add('mode-'+active)
+  if(isNight){
+    document.body.classList.add('night')
+    let adultOk=false
+    try{adultOk=sessionStorage.getItem('love-flight-adult-ok')==='1'}catch{}
+    if(!adultOk)document.body.classList.add('gated')
+    const tc=document.querySelector('meta[name="theme-color"]')
+    if(tc)tc.content='#151b43'
+  }
+  window.__INIT_MODE__=active
+})()
+</script>
+
+<!-- Shared SVG Symbols & 8 Original Hand-crafted Animal Avatars -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <g id="heart" stroke-linejoin="round"><path d="M32 56Q-5 33 8 15Q19 2 32 16Q46 2 57 16Q69 34 32 56Z" fill="#ff7796" stroke="#b84565" stroke-width="3.5"/><path d="M13 31Q31 53 56 24Q56 37 32 53Z" fill="#fa567f"/><path d="M13 24Q14 16 22 16" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/></g>
 <g id="star" stroke-linejoin="round"><path d="M28 8Q32 0 36 8L43 21L57 23Q65 24 59 31L49 41L51 55Q52 62 44 58L32 51L19 58Q12 62 13 54L15 41L5 30Q0 23 8 22L22 20Z" fill="#ffda55" stroke="#ce8338" stroke-width="3.5"/><path d="M31 14L26 25L16 27" stroke="#fff8cc" stroke-width="5" fill="none" stroke-linecap="round"/></g>
 <g id="mail" stroke="#4375b9" stroke-width="3.6" stroke-linejoin="round"><rect x="5" y="13" width="54" height="39" rx="7" fill="#fff"/><path d="M8 48L32 29L56 48M6 17L32 36L58 17" fill="#b3deff"/><use href="#heart" transform="translate(16 17) scale(.5)"/></g>
@@ -115,19 +1058,126 @@ dialog .mode-sheet .mode-foot{border-top:1px solid #e7e0f1;padding-top:12px}
 <g id="flag" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M12 58V7Q24 2 33 9T55 9V36Q44 42 33 36T12 35" fill="none"/><path d="M14 8h12v13H14M26 21h13v14H26M39 11h14v13H39" fill="white" stroke="none"/></g>
 <g id="cloud" fill="white"><path d="M20 61C-6 61 -3 31 21 33C20 12 44 6 55 20C69 -13 115 1 111 35C134 28 143 61 119 61Z"/></g>
 <g id="shine" fill="#fff"><path d="M0 -15Q2 -2 12 0Q2 2 0 15Q-2 2 -12 0Q-2 -2 0 -15"/></g>
-<g id="face" fill="#563836"><ellipse cx="-17" cy="0" rx="3.3" ry="4.6"/><ellipse cx="17" cy="0" rx="3.3" ry="4.6"/><g fill="#ff9d9e"><ellipse cx="-26" cy="8" rx="7" ry="4"/><ellipse cx="26" cy="8" rx="7" ry="4"/></g><path d="M-6 7Q-4 13 0 8Q4 13 6 7" stroke="#563836" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
-<g id="bunny">
-<path d="M-28 -24C-55 -85 -17 -92 -9 -34L8 -34C15 -95 53 -81 28 -24C54 9 35 28 0 28S-53 10 -28 -24Z" stroke="#67444a" stroke-width="3.5" fill="#fffdfa"/>
-<path d="M-23 -31Q-36 -66 -28 -64Q-21 -62 -16 -33M16 -33Q23 -67 29 -63Q34 -59 23 -31" fill="#ffb1bf"/>
-<use href="#face"/><g transform="translate(29 -22) rotate(28)" stroke="#ac465e" stroke-width="2.5" fill="#ff7895"><path d="M0 0Q-19 -18 -16 0Q-19 18 0 0Q18 18 15 0Q18 -18 0 0Z"/><circle r="5"/></g></g>
-<g id="bear" stroke="#634132" stroke-width="3.5" fill="#df9a63">
-<circle cx="-30" cy="-28" r="14"/><circle cx="30" cy="-28" r="14"/><g stroke="none" fill="#a95f42"><circle cx="-30" cy="-28" r="8"/><circle cx="30" cy="-28" r="8"/></g><path d="M-41 0C-41 -48 41 -48 41 0C41 40 -41 40 -41 0Z"/><g stroke="none"><ellipse cy="8" rx="13" ry="11" fill="#fff2d9"/><use href="#face"/><ellipse cy="3" rx="5" ry="3.5" fill="#58352c"/></g></g>
-<g id="av0"><circle cx="32" cy="32" r="31" fill="#ff94b0" stroke="white" stroke-width="3"/><use href="#bunny" transform="translate(32 44) scale(.56)"/></g>
-<g id="av1"><circle cx="32" cy="32" r="31" fill="#81baff" stroke="white" stroke-width="3"/><use href="#bear" transform="translate(32 36) scale(.59)"/></g>
+
+<!-- Reusable Cute Facial Expressions -->
+<g id="cute-blush" stroke="none" fill="#ff9ca6"><ellipse cx="-24" cy="9" rx="7" ry="4"/><ellipse cx="24" cy="9" rx="7" ry="4"/></g>
+<g id="cute-eyes" stroke="none" fill="#4f3535"><circle cx="-15" cy="0" r="4.2"/><circle cx="15" cy="0" r="4.2"/><circle cx="-13.6" cy="-1.6" r="1.5" fill="#fff"/><circle cx="16.4" cy="-1.6" r="1.5" fill="#fff"/></g>
+
+<!-- 1. 垂耳软兔 (bunny) -->
+<g id="pet-bunny" stroke="#5e3e44" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M-24 -22C-44 -78 -11 -82 -7 -30L7 -30C12 -82 44 -78 24 -22C46 6 32 32 0 32S-46 6 -24 -22Z" fill="#fffdfa"/>
+  <path stroke="none" d="M-21 -29Q-31 -60 -23 -58Q-16 -56 -13 -31M13 -31Q17 -58 24 -58Q30 -56 20 -29" fill="#ffb3c4"/>
+  <use href="#cute-eyes"/><use href="#cute-blush"/>
+  <ellipse stroke="none" cx="0" cy="5" rx="3.5" ry="2.5" fill="#ff84a0"/>
+  <path d="M-6 10Q-3 15 0 10Q3 15 6 10" fill="none" stroke-width="2.6"/>
+  <g transform="translate(26 -22) rotate(24)" stroke="#a83d58" stroke-width="2.4" fill="#ff7496"><path d="M0 0Q-16 -14 -14 0Q-16 14 0 0Q16 14 13 0Q16 -14 0 0Z"/><circle r="4.5"/></g>
+</g>
+
+<!-- 2. 元气柴柴 (shiba) -->
+<g id="pet-shiba" stroke="#633e28" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M-32 -14L-37 -48L-9 -31Q0 -34 9 -31L37 -48L32 -14C46 10 34 33 0 33S-46 10 -32 -14Z" fill="#eb9b52"/>
+  <path stroke="none" d="M-29 -19L-31 -39L-15 -28ZM29 -19L31 -39L15 -28Z" fill="#ffe4c4"/>
+  <path stroke="none" d="M-36 4C-27 -8 -11 -4 0 5C11 -4 27 -8 36 4C35 26 20 31 0 31S-35 26 -36 4Z" fill="#fff5e2"/>
+  <ellipse stroke="none" cx="-13" cy="-13" rx="4.5" ry="3.2" fill="#fff5e2"/>
+  <ellipse stroke="none" cx="13" cy="-13" rx="4.5" ry="3.2" fill="#fff5e2"/>
+  <use href="#cute-eyes"/><use href="#cute-blush"/>
+  <ellipse stroke="none" cx="0" cy="5" rx="5.2" ry="3.6" fill="#4f3328"/>
+  <path d="M-7 12Q-3 17 0 11Q3 17 7 12" fill="none" stroke-width="2.6"/>
+</g>
+
+<!-- 3. 傲娇奶猫 (cat) -->
+<g id="pet-cat" stroke="#5c414d" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M-33 -12L-35 -48L-10 -31Q0 -34 10 -31L35 -48L33 -12C44 10 33 32 0 32S-44 10 -33 -12Z" fill="#fffcf8"/>
+  <path stroke="none" d="M-28 -18L-29 -38L-14 -28ZM28 -18L29 -38L14 -28Z" fill="#ffb4c8"/>
+  <path stroke="none" d="M-8 -31H8L4 -19H-4Z" fill="#ffd9e5"/>
+  <use href="#cute-eyes"/><use href="#cute-blush"/>
+  <polygon stroke="none" points="-3.5,4 3.5,4 0,8" fill="#ff7d9d"/>
+  <path d="M-7 11Q-3.5 16 0 10Q3.5 16 7 11" fill="none" stroke-width="2.5"/>
+  <path d="M-40 4L-27 6M-40 12L-27 11M40 4L27 6M40 12L27 11" stroke-width="2.4" fill="none"/>
+</g>
+
+<!-- 4. 狡黠小狐 (fox) -->
+<g id="pet-fox" stroke="#663827" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M-32 -12L-41 -52L-8 -30Q0 -33 8 -30L41 -52L32 -12C45 8 31 32 0 32S-45 8 -32 -12Z" fill="#f17e43"/>
+  <path stroke="none" d="M-36 -38L-40 -50L-26 -41ZM36 -38L40 -50L26 -41Z" fill="#5e3326"/>
+  <path stroke="none" d="M-27 -17L-31 -35L-14 -26ZM27 -17L31 -35L14 -26Z" fill="#fff0da"/>
+  <path stroke="none" d="M-37 2Q-18 6 0 22Q18 6 37 2C34 23 19 31 0 31S-34 23 -37 2Z" fill="#fff7ec"/>
+  <path d="M-20 1Q-14 -5 -9 1M9 1Q14 -5 20 1" fill="none" stroke="#4f3028" stroke-width="3.2"/>
+  <use href="#cute-blush"/>
+  <ellipse stroke="none" cx="0" cy="8" rx="4.5" ry="3.2" fill="#4f3028"/>
+  <path d="M-6 14Q0 19 6 14" fill="none" stroke-width="2.5"/>
+</g>
+
+<!-- 5. 憨萌滚滚 (panda) -->
+<g id="pet-panda" stroke="#3c3745" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="-27" cy="-26" r="13" fill="#3c3745"/><circle cx="27" cy="-26" r="13" fill="#3c3745"/>
+  <path d="M-38 2C-38 -36 38 -36 38 2C38 34 -38 34 -38 2Z" fill="#ffffff"/>
+  <g stroke="none" fill="#3c3745">
+    <ellipse cx="-16" cy="0" rx="10" ry="8" transform="rotate(-18 -16 0)"/>
+    <ellipse cx="16" cy="0" rx="10" ry="8" transform="rotate(18 16 0)"/>
+    <circle cx="-15" cy="-1" r="3" fill="#fff"/><circle cx="15" cy="-1" r="3" fill="#fff"/>
+    <circle cx="-14" cy="-2" r="1.2" fill="#3c3745"/><circle cx="16" cy="-2" r="1.2" fill="#3c3745"/>
+  </g>
+  <use href="#cute-blush"/>
+  <ellipse stroke="none" cx="0" cy="7" rx="4.8" ry="3.2" fill="#3c3745"/>
+  <path d="M-6 13Q-3 17 0 12Q3 17 6 13" fill="none" stroke-width="2.5"/>
+  <path d="M0 -30Q-9 -44 -2 -46Q4 -44 0 -30Q10 -43 14 -37Q12 -31 0 -30Z" fill="#6ad7a4" stroke="#2c7a5b" stroke-width="2.2"/>
+</g>
+
+<!-- 6. 星光小鹿 (deer) -->
+<g id="pet-deer" stroke="#614030" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M-16 -28L-22 -52M-20 -42L-30 -47M-19 -36L-11 -43M16 -28L22 -52M20 -42L30 -47M19 -36L11 -43" fill="none" stroke="#85533a" stroke-width="4.5"/>
+  <ellipse cx="-34" cy="-14" rx="11" ry="6" transform="rotate(-22 -34 -14)" fill="#dc9d6b"/>
+  <ellipse cx="34" cy="-14" rx="11" ry="6" transform="rotate(22 34 -14)" fill="#dc9d6b"/>
+  <path d="M-34 2C-34 -34 34 -34 34 2C34 33 -34 33 -34 2Z" fill="#dc9d6b"/>
+  <g stroke="none" fill="#fff2de">
+    <circle cx="-10" cy="-18" r="3"/><circle cx="0" cy="-21" r="2.4"/><circle cx="10" cy="-18" r="3"/>
+    <ellipse cx="0" cy="11" rx="14" ry="11"/>
+  </g>
+  <use href="#cute-eyes"/><use href="#cute-blush"/>
+  <ellipse stroke="none" cx="0" cy="6" rx="4.6" ry="3.2" fill="#593529"/>
+  <path d="M-5 12Q0 17 5 12" fill="none" stroke-width="2.5"/>
+</g>
+
+<!-- 7. 蜂蜜小熊 (bear) -->
+<g id="pet-bear" stroke="#5f3d2e" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="-28" cy="-25" r="13" fill="#d88f57"/><circle cx="28" cy="-25" r="13" fill="#d88f57"/>
+  <g stroke="none" fill="#a65d3f"><circle cx="-28" cy="-25" r="7"/><circle cx="28" cy="-25" r="7"/></g>
+  <path d="M-38 2C-38 -36 38 -36 38 2C38 34 -38 34 -38 2Z" fill="#d88f57"/>
+  <ellipse stroke="none" cx="0" cy="10" rx="14" ry="11" fill="#fff2d9"/>
+  <use href="#cute-eyes"/><use href="#cute-blush"/>
+  <ellipse stroke="none" cx="0" cy="5" rx="5.2" ry="3.6" fill="#553226"/>
+  <path d="M-6 12Q-3 16 0 11Q3 16 6 12" fill="none" stroke-width="2.5"/>
+</g>
+
+<!-- 8. 奶凶小虎 (tiger) -->
+<g id="pet-tiger" stroke="#633b24" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+  <circle cx="-27" cy="-24" r="12" fill="#f7a44c"/><circle cx="27" cy="-24" r="12" fill="#f7a44c"/>
+  <g stroke="none" fill="#ffe6c4"><circle cx="-27" cy="-24" r="6"/><circle cx="27" cy="-24" r="6"/></g>
+  <path d="M-38 2C-38 -35 38 -35 38 2C38 33 -38 33 -38 2Z" fill="#f7a44c"/>
+  <path stroke="none" d="M-24 14C-24 3 -12 0 0 6C12 0 24 3 24 14C24 27 13 31 0 31S-24 27 -24 14Z" fill="#fff5e4"/>
+  <path d="M-8 -24H8M-6 -18H6M0 -28V-14M-36 -2L-27 0M-35 7L-26 7M36 -2L27 0M35 7L26 7" fill="none" stroke="#7d4425" stroke-width="3"/>
+  <use href="#cute-eyes"/><use href="#cute-blush"/>
+  <polygon stroke="none" points="-4,5 4,5 0,9" fill="#ff788f"/>
+  <path d="M-7 13Q-3 18 0 12Q3 18 7 13" fill="none" stroke-width="2.5"/>
+</g>
+
+<!-- Circular Badge Wrappers for All 8 Pets -->
+<g id="av-bunny"><circle cx="32" cy="32" r="30.5" fill="#ff96b2" stroke="#fff" stroke-width="3"/><use href="#pet-bunny" transform="translate(32 39) scale(.53)"/></g>
+<g id="av-shiba"><circle cx="32" cy="32" r="30.5" fill="#82bcff" stroke="#fff" stroke-width="3"/><use href="#pet-shiba" transform="translate(32 37) scale(.56)"/></g>
+<g id="av-cat"><circle cx="32" cy="32" r="30.5" fill="#ffa3c4" stroke="#fff" stroke-width="3"/><use href="#pet-cat" transform="translate(32 37) scale(.56)"/></g>
+<g id="av-fox"><circle cx="32" cy="32" r="30.5" fill="#ffb878" stroke="#fff" stroke-width="3"/><use href="#pet-fox" transform="translate(32 37) scale(.54)"/></g>
+<g id="av-panda"><circle cx="32" cy="32" r="30.5" fill="#78dcc2" stroke="#fff" stroke-width="3"/><use href="#pet-panda" transform="translate(32 36) scale(.56)"/></g>
+<g id="av-deer"><circle cx="32" cy="32" r="30.5" fill="#bda3ff" stroke="#fff" stroke-width="3"/><use href="#pet-deer" transform="translate(32 38) scale(.52)"/></g>
+<g id="av-bear"><circle cx="32" cy="32" r="30.5" fill="#f7cb6a" stroke="#fff" stroke-width="3"/><use href="#pet-bear" transform="translate(32 35) scale(.57)"/></g>
+<g id="av-tiger"><circle cx="32" cy="32" r="30.5" fill="#ff9482" stroke="#fff" stroke-width="3"/><use href="#pet-tiger" transform="translate(32 35) scale(.57)"/></g>
+
 <linearGradient id="skyblue" x2="0" y2="1"><stop stop-color="#91d5ff"/><stop offset="1" stop-color="#e7faff"/></linearGradient>
-<linearGradient id="twilight" x2="0" y2="1"><stop stop-color="#302361"/><stop offset=".55" stop-color="#8766b2"/><stop offset="1" stop-color="#f697af"/></linearGradient><linearGradient id="red" x2="0" y2="1"><stop stop-color="#ff9b9b"/><stop offset=".6" stop-color="#ff6978"/><stop offset="1" stop-color="#ef475f"/></linearGradient>
+<linearGradient id="twilight" x2="0" y2="1"><stop stop-color="#302361"/><stop offset=".55" stop-color="#8766b2"/><stop offset="1" stop-color="#f697af"/></linearGradient>
+<linearGradient id="red" x2="0" y2="1"><stop stop-color="#ff9b9b"/><stop offset=".6" stop-color="#ff6978"/><stop offset="1" stop-color="#ef475f"/></linearGradient>
 </defs></svg>
-<svg id="sky" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1440 900">
+
+<svg id="sky" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1440 900" aria-hidden="true">
 <g opacity=".76"><use href="#cloud" transform="translate(-64 100) scale(2.2)"/><use href="#cloud" transform="translate(1230 203) scale(2.3)"/><use href="#cloud" transform="translate(952 46) scale(.96)"/><use href="#cloud" transform="translate(130 410)"/><use href="#cloud" transform="translate(1166 505) scale(1.8)"/></g>
 <g fill="none" stroke="white" stroke-width="3" stroke-dasharray="9 10" stroke-linecap="round"><path d="M-10 415Q142 382 111 311C92 274 34 303 70 341S229 306 311 103"/><path d="M1312 725Q1444 640 1384 556T1442 400"/></g>
 <g transform="translate(280 99) rotate(-22)" stroke="#508dcc" stroke-width="3" stroke-linejoin="round"><path d="M-14 -22L73 -11L2 30L8 4Z" fill="#fff"/><path d="M8 4L73 -11L20 12L2 30Z" fill="#91c8ff"/><path d="M20 12L73 -11L42 39Z" fill="white"/></g>
@@ -135,197 +1185,1587 @@ dialog .mode-sheet .mode-foot{border-top:1px solid #e7e0f1;padding-top:12px}
 <use href="#cloud" transform="translate(-330 660) scale(5.2)"/><use href="#cloud" transform="translate(155 772) scale(4)"/><use href="#cloud" transform="translate(566 809) scale(4.5)"/><use href="#cloud" transform="translate(896 718) scale(5.5)"/>
 <use href="#shine" x="420" y="128"/><use href="#shine" x="1105" y="156"/><use href="#shine" x="96" y="460"/><use href="#shine" x="1325" y="376"/><use href="#shine" x="1260" y="114"/><use href="#shine" x="490" y="60"/>
 </svg>
+
 <main>
-<header><h1 data-title="心动飞行棋"><span>心动</span>飞行棋<svg class="star" viewBox="0 0 64 64"><use href="#star"/></svg><svg viewBox="0 0 64 64"><use href="#heart"/></svg></h1>
-<button id="mode"></button><nav><button id="sound"></button><button id="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 5 2.2q-2 1-2 3M12 16v2"/></svg>玩法</button></nav></header>
-<div class="layout">
-<section class="board" aria-label="飞行棋盘">
-<div class="scene">
-<svg viewBox="0 0 540 355" preserveAspectRatio="xMidYMid slice">
-<rect width="540" height="355" fill="url(#skyblue)"/>
-<g opacity=".83"><use href="#cloud" transform="translate(-41 55) scale(1.3)"/><use href="#cloud" transform="translate(375 18) scale(.85)"/><use href="#cloud" transform="translate(455 98) scale(1.2)"/></g>
-<path d="M-15 239C65 266 145 162 81 155S70 244 190 191" stroke="white" stroke-dasharray="7 8" stroke-width="4" stroke-linecap="round" fill="none"/>
-<g fill="#fff"><use href="#cloud" transform="translate(-60 212) scale(2.2)"/><use href="#cloud" transform="translate(323 192) scale(2.8)"/><use href="#cloud" transform="translate(99 238) scale(2.2)"/><path d="M0 301H540V355H0Z"/></g>
-<path d="M0 259Q43 221 90 260Q123 248 149 279Q204 264 241 290Q296 237 363 282Q412 232 449 253Q474 210 540 221V355H0Z" fill="#d6f2ff"/>
-<use href="#shine" x="135" y="71"/><use href="#shine" x="451" y="155"/><use href="#shine" x="99" y="209"/><use href="#shine" x="350" y="45"/>
-<use href="#star" transform="translate(405 87) rotate(15) scale(.53)"/><use href="#star" transform="translate(126 226) rotate(-17) scale(.46)"/>
-<use href="#heart" transform="translate(83 51) rotate(-14) scale(.58)"/><use href="#heart" transform="translate(471 178) rotate(16) scale(.43)"/>
-<g transform="rotate(-8 270 170)" stroke="#693c42" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-<path d="M180 171Q199 129 216 144H355Q387 145 383 190Z" fill="#773e52"/>
-<path d="M220 154L162 121L169 139L148 144Q164 156 212 162" fill="#ff849d"/>
-<g stroke="none"><use href="#bunny" transform="translate(220 117) rotate(-6)"/><use href="#bear" transform="translate(306 116) rotate(6)"/></g>
-<path d="M266 96Q305 73 343 103" fill="none" stroke-width="9"/><g transform="rotate(7 306 90)" fill="#75c4eb"><rect x="273" y="77" rx="10" width="29" height="20"/><rect x="312" y="77" rx="10" width="29" height="20"/><path d="M280 88l6 -6M319 88l6 -6" stroke="white" stroke-width="3"/></g>
-<path d="M219 141Q220 163 258 157L267 144L240 137Z" fill="#fffdfa"/><path d="M306 144L321 159L344 149L338 135" fill="#5ba6fc"/>
-<circle cx="315" cy="234" r="18" fill="#545370"/><circle cx="315" cy="234" r="7" fill="#fff8ce"/>
-<path d="M135 170L120 118Q118 105 139 110Q148 110 155 122L175 151H357Q402 158 381 202Q366 235 279 227Q179 214 135 170Z" fill="url(#red)"/>
-<path d="M152 178Q242 205 363 184L360 197Q266 218 171 193Z" fill="#ffefc0" stroke="none"/>
-<path d="M354 151Q336 180 350 220L374 213Q360 174 378 157Z" fill="#ffdb71"/>
-<path d="M163 160L111 157Q92 165 108 173L158 178Z" fill="#ff8893"/>
-<path d="M225 192L310 196Q326 204 304 214L198 243Q166 247 170 230Z" fill="url(#red)"/>
-<path d="M182 231L229 201L279 203" stroke="#ffc8bf" stroke-width="6" fill="none"/>
-<g transform="translate(391 184) rotate(-13)"><ellipse rx="10" ry="57" fill="#fffce7"/><circle r="14" fill="#ffcb59"/></g>
-<ellipse cx="202" cy="151" rx="13" ry="10" fill="#fffdfa"/><ellipse cx="293" cy="151" rx="13" ry="10" fill="#e6a169"/>
-<path d="M311 162q14 -2 22 0" stroke="#ffd2cc" stroke-width="6"/>
-</g>
-<use href="#heart" transform="translate(245 32) rotate(10) scale(.65)"/>
-</svg>
-<div class="legend"></div></div></section>
-<aside><div class="top"><div>第 <b id="round">01</b> 回合</div><button id="reset" title="重新开始" aria-label="重新开始"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button></div>
-<div class="players"></div>
-<div class="bottom"><div id="turn" aria-live="polite"></div><svg id="dice" viewBox="0 0 100 100"></svg><button class="primary" id="roll"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4"><g transform="rotate(-16 16 16)"><rect x="4" y="4" width="24" height="24" rx="6"/><path d="M10 10h.1M16 16h.1M22 22h.1M10 22h.1M22 10h.1" stroke-width="4" stroke-linecap="round"/></g></svg><span>掷骰子</span></button></div></aside>
-</div></main><dialog></dialog>
+  <header>
+    <button id="mode" type="button" aria-haspopup="dialog"></button>
+    <h1 data-title="心动飞行棋"><span>心动</span>飞行棋<svg class="star" viewBox="0 0 64 64" aria-hidden="true"><use href="#star"/></svg><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#heart"/></svg></h1>
+    <nav>
+      <button id="rosterBtn" type="button" title="自定义角色与萌宠" aria-label="自定义角色与萌宠">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.5"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><circle cx="16.5" cy="9.5" r="2.6"/><path d="M16.5 15c2.2 0 4 1.6 4 4"/></svg>
+      </button>
+      <button id="log" type="button" title="本局回忆" aria-label="本局回忆">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h11a2 2 0 0 1 2 2v14l-5-3-5 3V6a2 2 0 0 1 2-2Z"/><path d="M9 9h6M9 13h4"/></svg>
+      </button>
+      <button id="sound" type="button"></button>
+      <button id="help" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 5 2.2q-2 1-2 3M12 16v2"/></svg>玩法
+      </button>
+    </nav>
+  </header>
+
+  <div class="layout">
+    <section class="board" aria-label="飞行棋盘">
+      <div class="scene">
+        <svg viewBox="0 0 540 355" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect width="540" height="355" fill="url(#skyblue)"/>
+          <g opacity=".83"><use href="#cloud" transform="translate(-41 55) scale(1.3)"/><use href="#cloud" transform="translate(375 18) scale(.85)"/><use href="#cloud" transform="translate(455 98) scale(1.2)"/></g>
+          <path d="M-15 239C65 266 145 162 81 155S70 244 190 191" stroke="white" stroke-dasharray="7 8" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <g fill="#fff"><use href="#cloud" transform="translate(-60 212) scale(2.2)"/><use href="#cloud" transform="translate(323 192) scale(2.8)"/><use href="#cloud" transform="translate(99 238) scale(2.2)"/><path d="M0 301H540V355H0Z"/></g>
+          <path d="M0 259Q43 221 90 260Q123 248 149 279Q204 264 241 290Q296 237 363 282Q412 232 449 253Q474 210 540 221V355H0Z" fill="#d6f2ff"/>
+          <use href="#shine" x="135" y="71"/><use href="#shine" x="451" y="155"/><use href="#shine" x="99" y="209"/><use href="#shine" x="350" y="45"/>
+          <use href="#star" transform="translate(405 87) rotate(15) scale(.53)"/><use href="#star" transform="translate(126 226) rotate(-17) scale(.46)"/>
+          <use href="#heart" transform="translate(83 51) rotate(-14) scale(.58)"/><use href="#heart" transform="translate(471 178) rotate(16) scale(.43)"/>
+          <g transform="rotate(-8 270 170)" stroke="#693c42" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M180 171Q199 129 216 144H355Q387 145 383 190Z" fill="#773e52"/>
+            <path d="M220 154L162 121L169 139L148 144Q164 156 212 162" fill="#ff849d"/>
+            <!-- Dynamic Pilots matching players' selected animal avatars! -->
+            <g stroke="none">
+              <use id="pilot0" href="#pet-bunny" transform="translate(222 122) rotate(-6) scale(.94)"/>
+              <use id="pilot1" href="#pet-shiba" transform="translate(306 120) rotate(6) scale(.94)"/>
+            </g>
+            <path d="M266 96Q305 73 343 103" fill="none" stroke-width="9"/><g transform="rotate(7 306 90)" fill="#75c4eb"><rect x="273" y="77" rx="10" width="29" height="20"/><rect x="312" y="77" rx="10" width="29" height="20"/><path d="M280 88l6 -6M319 88l6 -6" stroke="white" stroke-width="3"/></g>
+            <path d="M219 141Q220 163 258 157L267 144L240 137Z" fill="#fffdfa"/><path d="M306 144L321 159L344 149L338 135" fill="#5ba6fc"/>
+            <circle cx="315" cy="234" r="18" fill="#545370"/><circle cx="315" cy="234" r="7" fill="#fff8ce"/>
+            <path d="M135 170L120 118Q118 105 139 110Q148 110 155 122L175 151H357Q402 158 381 202Q366 235 279 227Q179 214 135 170Z" fill="url(#red)"/>
+            <path d="M152 178Q242 205 363 184L360 197Q266 218 171 193Z" fill="#ffefc0" stroke="none"/>
+            <path d="M354 151Q336 180 350 220L374 213Q360 174 378 157Z" fill="#ffdb71"/>
+            <path d="M163 160L111 157Q92 165 108 173L158 178Z" fill="#ff8893"/>
+            <path d="M225 192L310 196Q326 204 304 214L198 243Q166 247 170 230Z" fill="url(#red)"/>
+            <path d="M182 231L229 201L279 203" stroke="#ffc8bf" stroke-width="6" fill="none"/>
+            <g transform="translate(391 184) rotate(-13)"><ellipse rx="10" ry="57" fill="#fffce7"/><circle r="14" fill="#ffcb59"/></g>
+            <ellipse cx="202" cy="151" rx="13" ry="10" fill="#fffdfa"/><ellipse cx="293" cy="151" rx="13" ry="10" fill="#e6a169"/>
+            <path d="M311 162q14 -2 22 0" stroke="#ffd2cc" stroke-width="6"/>
+          </g>
+          <use href="#heart" transform="translate(245 32) rotate(10) scale(.65)"/>
+        </svg>
+        <div class="tile-tip" id="tileTip" aria-live="polite"></div>
+        <div class="legend"></div>
+      </div>
+    </section>
+
+    <aside>
+      <div class="top">
+        <div>第 <b id="round">01</b> 回合</div>
+        <div class="top-right">
+          <span class="stat-chip" id="heatChip">♥ 0</span>
+          <button id="reset" type="button" title="重新开始" aria-label="重新开始">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="players"></div>
+
+      <div class="quick-bar">
+        <button id="wishBtn" class="pill-btn wish-btn" type="button" title="设置终点心愿">
+          <span id="wishText">🎁 终点心愿…</span>
+        </button>
+        <button id="ruleBtn" class="pill-btn" type="button" title="查看或开关骰点互动规则"></button>
+      </div>
+
+      <div class="bottom">
+        <div id="turn" aria-live="polite"></div>
+        <button id="diceBtn" class="dice-btn" type="button" aria-label="点击骰子掷骰">
+          <svg id="dice" viewBox="0 0 100 100"></svg>
+        </button>
+        <button class="primary" id="roll" type="button">
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4"><g transform="rotate(-16 16 16)"><rect x="4" y="4" width="24" height="24" rx="6"/><path d="M10 10h.1M16 16h.1M22 22h.1M10 22h.1M22 10h.1" stroke-width="4" stroke-linecap="round"/></g></svg>
+          <span>掷骰子</span>
+        </button>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<dialog id="modal"></dialog>
+
 <script>
-const $=s=>document.querySelector(s), board=$('.board'), dialog=$('dialog'), roll=$('#roll'),dice=$('#dice')
-const icons=['heart','mail','bolt','gift','star'],colors=['pink','blue','purple','mint','gold'],labels=play?['前戏','体位','手与嘴','收尾','幸运星']:after?['私密邀请','性爱真心话','默契与边界','事后照顾','幸运星']:night?['亲密时刻','私密问答','心跳挑战','约会彩蛋','幸运星']:['甜蜜互动','真心话','默契挑战','小惊喜','幸运星']
-const dayTasks=[
-['用三个具体的细节，夸夸今天的对方。','一起用手比出一颗心，拍张纪念照。','给对方取一个只在今天使用的可爱称呼。','看着对方的眼睛，认真说一句最近想说的谢谢。','用你们最特别的方式，互相打一次招呼。','给对方哼一段能代表你现在心情的歌。','如果对方愿意，给彼此一个十秒钟的拥抱。','分享一张你最喜欢的合照，说说当时的心情。'],
-['第一次见面时，对方哪个小动作让你记到了现在？','最近哪一刻，你觉得被对方好好照顾了？','如果明天可以一起飞去任何地方，你会选哪里？','如果能重温你们相处过的一天，你会选哪一天？','你有什么小习惯，是认识对方以后才有的？','心情低落的时候，你最希望对方怎样陪你？','有什么事你一直想和对方一起尝试？','最近一次偷偷觉得对方很可爱，是什么时候？'],
-['数到三，同时说出你们最想一起吃的夜宵。','背对背，各自用手比一个数字。三次之内能一样吗？','各自写下对方最常说的一句话，再交换看看。','一个人用动作演出一种动物，另一个人来猜。','数到三，同时做出你们拍照时最常用的姿势。','互相猜猜对方此刻最想听的一首歌。','一起从一数到十，轮流说数字，不能提前商量谁先说。','一起闭眼默数十秒，看看能不能同时睁开。'],
-['送给对方一张「下次电影你来选」的兑换券。','从手机里挑一张有故事的照片，讲给对方听。','为对方安排一次预算十元的小约会。','在对方手心画一个图案，让对方猜猜是什么。','请对方点一首歌，一起听完第一段。','给未来的你们留一条十秒钟的语音。','为下一次约会选一个只有你们懂的暗号。','给对方画一张三十秒速写，不许擦掉重来。'],
-['遇到顺风，向前飞 2 格！','发现一条彩虹航线，向前飞 3 格！','收到一颗心动星，再飞 1 格！']]
-const tasks=play?[["慢吻：面对面坐好，先亲嘴唇，再亲耳后和颈侧。每换一个部位，问对方想不想继续。", "脱衣游戏：各选一件现在愿意脱掉的衣服，自己脱，或明确请对方帮忙。不想脱就换牌。", "手心引路：让对方牵着你的手，带到想被摸的地方，顺便示范喜欢的力度。", "贴身按摩：让对方趴好，先按摩肩背，再问能否摸腰和臀部。不用往下继续。"], ["面对面：一方仰卧，另一方在上，用手或前臂支撑自己的重量。先停在双方舒服的位置，再决定是否开始插入。", "侧卧拥抱：两人朝同一方向侧躺，后方的人贴近对方背部。先调整髋部和腿的位置，再问要不要插入。", "上位控节奏：一方仰卧，另一方跨坐在上面，由上方的人决定要不要插入、深浅和节奏。", "床边：接收方仰躺在床边，另一方站在床边。高度不合或腰腿不舒服就换牌，不要勉强。", "坐姿相拥：一方坐在稳固的床沿，另一方面对面跨坐。先拥抱接吻，再由双方决定要不要继续到插入。"], ["用手：对方明确说想要时，用手抚摸外阴或阴茎，让被碰的一方直接说喜欢的力度和速度。", "口交邀请：问对方想不想给或接受口交。双方都愿意才开始，由接受的一方随时决定暂停。", "互相自慰：各自抚摸自己的身体，愿意的话让对方看；不必碰彼此，也不需要以高潮结束。", "节奏交换：先由一方示范自己喜欢的触摸方式，换另一方照着做，再互换。身体部位由接受的一方决定。"], ["停一轮：把手机放下，问一句「继续、慢一点，还是就到这？」只要有一人想停就停。", "交换反馈：各说一句「刚才我喜欢……」和一句「下次我想……」。不想聊时可以直接跳过。", "想结束的话，各选一个：抱一会儿、喝水、清理一下或自己待一会儿。"],dayTasks[4]]:after?[["轮流用一句直白的话邀请对方亲热。对方可以答「想」「想换一种」或「今天不想」。只说也算完成。", "双方愿意的话，选一个你们都舒服的方式亲吻。停下来问：想继续、慢一点，还是就到这里？", "想聊的话，各选一个词：接吻、抚摸、脱衣或性爱。告诉对方你今晚最想停在哪一步。", "各说一个自己愿意被亲吻或抚摸的部位，也说一个今天不想被碰的部位。只讨论，不用示范。", "如果双方都想继续亲热，轮流说出自己想主动做什么、又想让对方怎么回应。不必真的做。"], ["性爱时，你更喜欢自己先提出想法，还是被对方邀请？哪种开场最让你心动？", "聊聊你最喜欢的前戏。什么会让你放松，什么会让你立刻出戏？", "有没有一种性爱姿势让你觉得舒服或特别亲密？只描述你喜欢的地方，不用现场尝试。", "说一件你有过的性幻想。也可以只说偏好，不必讲具体内容。听的那个人先问：这只是想象，还是你想讨论的可能性？", "你想怎么告诉对方自己快到高潮，或者不想把高潮当目标？说出一句你觉得自然的话。", "你更想要什么样的节奏：慢一点、对方主动一点，还是边做边沟通？说说什么时候会改变主意。"], ["各说一件想尝试的、只想聊聊的、暂时不想的事。不用追问理由。", "练习三句话：「继续」「慢一点」「停」。听到「停」就停下来，不用等一局结束。", "如果对方忽然安静、僵住或犹豫，你会怎么确认他们还想不想继续？练习用一句话问。", "聊聊要走到性爱之前，需要先商量哪些事，例如避孕、屏障保护和隐私。不用在游戏里做决定。", "选一个只有你们懂的邀请暗号，再说清楚：暗号只是询问，不是同意。", "各挑一个想保留给自己的话题。确认不记录、不拍摄，也不转述对方的答案。"], ["亲密后你更想抱一会儿、喝水、说说感受，还是自己静一会儿？各选一个。", "说一句当对方说「不想继续」时，你希望自己怎么回应。", "一人说一个刚才喜欢的细节，另一人只听，不评判。愿意的话再交换。", "约好明天用一句什么话确认彼此感觉还好。今晚不想聊也可以。", "如果今晚只想相拥入睡，就把这张当成收尾。双方都可以先退出，不扣分。"],dayTasks[4]]:night?[
-['问问对方想要一个额头吻、脸颊吻，还是一个轻轻的吻。把选择权交给对方。','从背后抱住对方，轻声说说你第一次想吻对方的瞬间。','关掉屏幕，放一首慢歌。搂着彼此跳完第一段。','和对方额头相抵，慢慢呼吸三次。想亲吻的话，先问一句「可以吗？」','十指相扣，轻吻对方的手背，再告诉对方你最喜欢这双手做什么。','把一个长吻拆成三个短吻。每次停下来，都等对方主动靠近。','请对方选一个舒服的姿势，帮对方轻揉肩颈一分钟。','抱住对方，轮流在彼此耳边说一句只有今晚才能听到的情话。','让对方选一首歌，在副歌响起时交换一个吻。','面对面坐近一点，请对方示范最喜欢的拥抱方式，再照着做一次。'],
-['你最喜欢我怎样主动表达「我想吻你」？','哪一次独处让你觉得我们之间的气氛突然变了？','你希望我在亲密时刻多问你一句什么？','有什么亲密举动是你喜欢、却一直不好意思主动提的？','第一次接吻之前，你心里想的是什么？如果还没有，你期待怎样的氛围？','你更喜欢一个突然的拥抱，还是一句直白的邀请？为什么？','你觉得我什么时候最有吸引力？描述一个具体画面。','哪句情话会让你心跳加快？哪一句你听了只想笑？','两个人独处时，你希望哪些事情一定要先征求你的同意？','如果今晚能重演我们的一段回忆，你会选哪一幕？想改哪个细节？'],
-['模拟初次约会的最后一分钟。试着用一句话让对方想再多留一会儿。','面对面靠近，保持眼神交流十五秒。结束时，说出刚才脑海里闪过的一句话。','轮流说出「我喜欢你靠近时……」，把这句话补完。','假装正在热闹的派对上，只用眼神邀请对方和你单独出去走走。','各想一个今晚想收到的吻，用三个词描述，让对方猜。','交换角色，模仿对方撒娇或调情时的语气。','选一句平常的话，分别用害羞、认真和暧昧的语气说给对方听。','用最小的声音说一句心动告白，让对方凑近听。','假装是久别重逢的恋人，用十秒钟演出见面时的第一幕。','同时说出今晚更想要「长吻」还是「慢舞」。选得一样就一起试试。'],
-['把灯调暗一点，选一首属于你们的深夜情歌。','送对方一张睡前按摩券，时间和部位由双方商量。','写一句暧昧的晚安留言，折起来交给对方睡前拆开。','对方来选接下来的约会气氛。烛光聊天、沙发依偎或一起慢舞？','把手机放在一边，给彼此一分钟不被打扰的拥抱。','设计一个只有你们懂的「我想亲亲」暗号，再试用一次。','请对方为下一次约会挑一套你穿的衣服，说说为什么想看你这样穿。','一起定一个暂停暗号，再各自说出一件今晚想尝试的小事。','给对方起一个只在两人独处时使用的昵称，试着轻声叫一次。','邀请对方为今晚的约会选一个结尾。一个吻、一场深聊，还是相拥入睡？'],
-dayTasks[4]]:dayTasks
-const route=[-1,0,1,4,2,3,0,1,2,4,0,3,1,2,0,4,1,3,0,2,1,4,0,-1],finish=route.length-1
-const icon=id=>'<svg viewBox="0 0 64 64" aria-hidden="true"><use href="#'+id+'"/></svg>'
-const tiles=route.map((type,i)=>{
- const t=document.createElement('div')
- const [col,row]=i<6?[1,6-i]:i<=12?[i-4,1]:i<=17?[8,i-11]:[25-i,6]
- t.style.gridArea=row+'/'+col
- t.className='tile '+(i===0?'start':i===finish?'end':colors[type])
- t.innerHTML=i===0?'起点':i===finish?icon('flag')+'<span>终点</span>':'<small>'+i+'</small>'+icon(icons[type])
- if(type>=0)t.title=labels[type]
- board.append(t);return t
-})
-$('.legend').innerHTML=labels.map((l,i)=>'<span>'+icon(icons[i])+l+'</span>').join('')
-const storageKey=play?'love-flight-play1':after?'love-flight-after1':night?'love-flight-night1':'love-flight1'
-let state={names:['小兔','小熊'],sound:true,pos:[0,0],step:0,die:5,pending:null,win:false,used:[[],[],[],[],[]]}
-try{Object.assign(state,JSON.parse(localStorage.getItem(storageKey)))}catch{}
-let busy=false,audio
-const player=()=>state.step%2, save=()=>{try{localStorage.setItem(storageKey,JSON.stringify(state))}catch{}}
-const safe=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const name=i=>safe(state.names[i])
-function tone(freq,duration=.14){
- if(!state.sound || !window.AudioContext)return
- audio??=new AudioContext()
- if(audio.state==='suspended')audio.resume()
- const osc=audio.createOscillator(),gain=audio.createGain()
- osc.frequency.value=freq;gain.gain.value=.075;gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration)
- osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+duration)
-}
-function drawDie(n){
- const dots=[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]][n-1]
- dice.innerHTML='<g transform="rotate(11 50 50)"><rect x="10" y="10" width="80" height="83" rx="19" fill="#d5e1f4" stroke="#b6cae7" stroke-width="2"/><rect x="10" y="6" width="80" height="78" rx="19" fill="white" stroke="#c4d5ed" stroke-width="2.5"/>'+dots.map(d=>'<circle cx="'+(29+d%3*21)+'" cy="'+(24+Math.floor(d/3)*21)+'" r="'+(n===1?11:7)+'" fill="#ff6185"/>').join('')+'</g>'
- dice.setAttribute('aria-label','骰子 '+n+' 点')
-}
-function render(){
- const p=player()
- $('#round').textContent=String(Math.floor(state.step/2)+1).padStart(2,'0')
- document.querySelectorAll('.pawn').forEach(a=>a.remove())
- $('.players').innerHTML=state.pos.map((pos,i)=>{
- const pawn=document.createElement('div');if(busy&&i!==p)pawn.style.animation='none';pawn.className='pawn '+(pos===state.pos[1-i]?'pair'+i:'');pawn.innerHTML=icon('av'+i);tiles[pos].append(pawn)
- return '<button class="player '+colors[i]+(p===i?' active':'')+'" title="修改昵称" '+(busy?'disabled':'')+'>'+icon('av'+i)+'<div class="details"><div class="row"><strong>'+name(i)+'</strong>'+(p===i?'<span class="tag">'+(state.win?'获胜':'行动中')+'</span>':'')+'</div><div class="meter"><div class="track"><div style="width:'+pos/finish*100+'%"></div></div>'+pos+' / '+finish+'</div></div></button>'
- }).join('')
- document.querySelectorAll('.player').forEach((b,i)=>b.onclick=()=>rename(i))
- $('#turn').innerHTML=(state.win?'恭喜 ':busy?'正在飞行 · ':'轮到 ')+'<b class="'+colors[p]+'">'+name(p)+'</b>'+(state.win?' 获胜':busy?'':' 啦！')
- roll.disabled=busy;$('#reset').disabled=busy;$('#help').disabled=busy;$('#mode').disabled=busy
- $('#roll span').textContent=state.win?'再来一局':busy?'飞行中…':'掷骰子'
- drawDie(state.die);soundUI()
-}
-function soundUI(){
- $('#sound').title=state.sound?'关闭音效':'开启音效'
- $('#sound').setAttribute('aria-label',$('#sound').title)
- $('#sound').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9H7L12 5V19L7 15H3Z"/><path d="'+(state.sound?'M16 8Q20 12 16 16M19 5Q26 12 19 19':'M16 9L22 15M16 15L22 9')+'"/></svg>'
-}
-$('#sound').onclick=()=>{state.sound=!state.sound;save();soundUI();tone(780)}
-function modal(html,buttons){
- dialog.innerHTML=html
- buttons.forEach(([title,action],i)=>{
- const b=document.createElement('button');b.textContent=title;b.className=i?'secondary':'primary'
- b.onclick=()=>{dialog.close();action?.()};dialog.append(b)
- })
- if(!dialog.open)dialog.showModal()
-}
-dialog.oncancel=e=>{if(state.pending||dialog.querySelector('.gate'))e.preventDefault()}
-function rename(i){
- modal(icon('av'+i)+'<h2>修改昵称</h2><input aria-label="昵称" maxlength="5" value="'+name(i)+'">',[['保存',()=>{state.names[i]=$('dialog input').value.trim()||state.names[i];save();render()}],['取消']])
- $('dialog input').select();$('dialog input').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('dialog .primary').click()}
-}
-$('#help').onclick=()=>modal(icon('mail')+'<h2>怎么玩？</h2><div class="rules"><p>两人共用一台设备，点击头像可改昵称。小兔一方先手，双方各走一次为一回合。</p><p>轮流掷骰子，从左下角起点沿数字前进。落格后抽一张互动卡，双方都愿意再做，随时可以换题或跳过。</p><p>幸运星可额外前进一次，不再触发落格事件。先到达或越过第 23 格终点的一方获胜。</p><p>本局进度自动保存在当前浏览器。</p></div>',[['知道啦']])
-function restart(){Object.assign(state,{pos:[0,0],step:0,win:false,die:5,pending:null});save();render()}
-$('#reset').onclick=()=>modal(icon('flag').replace('<svg ','<svg style="background:#ff789b;border-radius:16px" ')+'<h2>重新开始？</h2><p>本局进度会清空，保留双方昵称。</p>',[['重新开始',restart],['继续游戏']])
-function pick(type){
- let used=state.used[type]
- if(used.length>=tasks[type].length)used=state.used[type]=used.slice(-1)
- const available=tasks[type].map((_,i)=>i).filter(i=>!used.includes(i))
- const index=available[Math.floor(Math.random()*available.length)]
- used.push(index);state.pending={type,index};save();card()
-}
-function card(){
- const {type,index}=state.pending
- modal(icon(icons[type])+'<h2 class="'+colors[type]+'" style="color:var(--c)">'+labels[type]+'</h2><p>'+name(player())+' · 掷出 '+state.die+' 点 · 第 '+state.pos[player()]+' 格</p><p class="task">'+tasks[type][index]+'</p>'+(play&&type!==4?'<p>先问对方愿不愿意。答应了也可以随时停。</p>':''),type===4?[['继续飞行',async()=>{state.pending=null;await move([2,3,1][index]);if(!checkWin())next()}]]:[['完成，换下一位',next],['换一题',()=>pick(type)],['跳过',next],...(after?[['退出 18+ 模式',()=>goMode('day')]]:[])])
-}
-function next(){state.step++;state.pending=null;busy=false;save();render()}
-function checkWin(){
- if(state.pos[player()]<finish)return false
- state.win=true;busy=false;save();render()
- ;[523,659,784,1046].forEach((n,i)=>setTimeout(()=>tone(n,.35),i*140))
- modal(icon('av'+player())+'<h2>'+name(player())+' 率先抵达！</h2><p>第 '+(Math.floor(state.step/2)+1)+' 回合到达终点。<br>一起选个下一次约会的目的地吧！</p>',[['再来一局',restart],['查看棋盘']]);return true
-}
-const delay=t=>new Promise(resolve=>setTimeout(resolve,t))
-async function move(n){
- busy=true;const p=player()
- for(let i=0;i<n&&state.pos[p]<finish;i++){state.pos[p]++;render();tone(440+i*60);await delay(245)}
-}
-roll.onclick=async()=>{
- if(busy)return
- if(state.win)return restart()
- busy=true;render();dice.classList.add('spin')
- for(let i=0;i<8;i++){drawDie(i%6+1);tone(330+i*35,.065);await delay(75)}
- dice.classList.remove('spin');state.die=Math.floor(Math.random()*6)+1;drawDie(state.die);await delay(270)
- await move(state.die)
- if(!checkWin())pick(route[state.pos[player()]])
-}
-function goMode(value){
- const target=new URL(location.href)
- target.searchParams.set('mode',value)
- location.href=target.href
-}
-const activeMode=play?'play':after?'after':night?'night':'day'
-const modes=[
- ['day','甜蜜版','💗','轻松互动、真心话和默契挑战','#ffe6f1','#9d3359'],
- ['night','成人夜场','☾','亲吻、拥抱与暧昧互动','#eae5ff','#614492'],
- ['after','深夜私语','✦','聊偏好、幻想和彼此的边界','#f6e4ff','#784295'],
- ['play','亲密实战','♥','具体的双人动作与亲密挑战','#fbe4ef','#98375b']
+(()=>{
+'use strict'
+
+const $ = s => document.querySelector(s)
+const board = $('.board')
+const dialog = $('#modal')
+const rollBtn = $('#roll')
+const diceBtn = $('#diceBtn')
+const diceSvg = $('#dice')
+const modeTrigger = $('#mode')
+const logBtn = $('#log')
+const rosterBtn = $('#rosterBtn')
+const wishBtn = $('#wishBtn')
+const ruleBtn = $('#ruleBtn')
+const heatChip = $('#heatChip')
+const tileTip = $('#tileTip')
+const pilot0 = $('#pilot0')
+const pilot1 = $('#pilot1')
+
+const ICONS = ['heart','mail','bolt','gift','star']
+const COLORS = ['pink','blue','purple','mint','gold']
+const SHORTCUTS = { 6: 11, 14: 19 }
+const LUCKY_TASKS = [
+  '乘上顺风气流，向前再飞 2 格！',
+  '触发彩虹尾流，向前直冲 3 格！',
+  '捡到一颗心动星，继续前进 1 格！'
 ]
-const modeTrigger=$('#mode')
-modeTrigger.textContent='选择模式 ▾'
-modeTrigger.setAttribute('aria-haspopup','dialog')
-modeTrigger.onclick=()=>{
- const cards=modes.map(([key,title,symbol,desc,bg,fg])=>{
-  const selected=key===activeMode
-  return '<button type="button" class="mode-card" data-mode="'+key+'"'+(selected?' aria-current="true"':'')+'><span class="mode-card-icon" aria-hidden="true" style="--mode-bg:'+bg+';--mode-fg:'+fg+'">'+symbol+'</span><span class="mode-card-copy"><span class="mode-card-title">'+title+(key==='day'?'':' <span class="mode-card-age">18+</span>')+'</span><span class="mode-card-desc">'+desc+'</span></span><span class="mode-card-end"'+(selected?'':' aria-hidden="true"')+'>'+(selected?'当前':'›')+'</span></button>'
- }).join('')
- modal('<section class="mode-sheet" aria-labelledby="mode-title"><div class="mode-sheet-head"><div><h2 id="mode-title">选择模式</h2><p>四种玩法，进度分别保存。</p></div><button class="mode-close" type="button" aria-label="关闭模式选择">×</button></div><div class="mode-grid">'+cards+'</div><p class="mode-foot">标有 18+ 的模式需要双方确认成年、自愿。</p></section>',[])
- const close=$('.mode-close')
- dialog.setAttribute('aria-labelledby','mode-title')
- dialog.addEventListener('close',()=>{dialog.removeAttribute('aria-labelledby');modeTrigger.focus()},{once:true})
- close.onclick=()=>dialog.close()
- close.focus()
- dialog.querySelectorAll('.mode-card').forEach(btn=>btn.onclick=()=>btn.dataset.mode===activeMode?dialog.close():goMode(btn.dataset.mode))
+const LUCKY_STEPS = [2, 3, 1]
+
+const PETS = {
+  bunny: { id:'bunny', name:'垂耳软兔', names:['软萌小兔','糯米兔兔','桃桃兔','甜心兔宝'] },
+  shiba: { id:'shiba', name:'元气柴柴', names:['元气柴柴','修勾勾','暖阳旺财','忠犬小柴'] },
+  cat:   { id:'cat',   name:'傲娇奶猫', names:['傲娇奶猫','偷心小猫','粘人喵喵','布丁猫猫'] },
+  fox:   { id:'fox',   name:'狡黠小狐', names:['狡黠小狐','坏坏狐狸','勾魂狐宝','心动狐仙'] },
+  panda: { id:'panda', name:'憨萌滚滚', names:['憨萌滚滚','团子熊宝','竹笋大王','抱抱滚滚'] },
+  deer:  { id:'deer',  name:'星光小鹿', names:['星光小鹿','乱撞小鹿','林间鹿宝','心动小鹿'] },
+  bear:  { id:'bear',  name:'蜂蜜小熊', names:['蜂蜜小熊','微醺笨熊','暖暖熊抱','泰迪熊宝'] },
+  tiger: { id:'tiger', name:'奶凶小虎', names:['奶凶小虎','霸道虎宝','傲娇胖虎','心动大王'] }
 }
-const pageTitle=play?'亲密实战':after?'深夜私语':night?'成人夜场':'甜蜜版'
-document.title='心动飞行棋 · '+pageTitle
-function enter(){render();if(state.pending)card()}
-if(night){
- const blurb=play?'会抽到具体的前戏、口交和体位卡。入场不代表同意任意一张卡；每张都先问。若涉及插入，先商量避孕和防护，不舒服就停。':after?'本模式会提到性爱、性幻想和身体界限。卡片只是邀请，不是必须完成的任务。':'今晚有亲吻、拥抱和私密问答。'
- modal('<span class="badge">18+</span><h2>心动飞行棋 · '+pageTitle+'</h2><p>'+blurb+'<br>每一次互动都要双方愿意，随时可以换题、跳过或退出。</p><label class="gate"><input type="checkbox">玩家一 · 我已满 18 岁，自愿参与</label><label class="gate"><input type="checkbox">玩家二 · 我已满 18 岁，自愿参与</label>',[['进入'+pageTitle,enter],['返回甜蜜版',()=>goMode('day')]])
- const confirmButton=$('dialog .primary')
- confirmButton.disabled=true
- document.querySelectorAll('.gate input').forEach(c=>c.onchange=()=>{confirmButton.disabled=document.querySelectorAll('.gate input:checked').length!==2})
- window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
-}else enter()
-</script></body></html>
+const PET_ORDER = ['bunny','shiba','cat','fox','panda','deer','bear','tiger']
+const RANDOM_NAMES = [
+  '贴贴怪','偷心贼','糯米团子','心动狙击手','微醺甜酒','小粘人精',
+  '独占欲大王','笨蛋甜心','月亮捕手','深夜捣蛋鬼','浪漫制造机','糖分超标'
+]
+
+const STANDARD_ROUTE = [-1,0,1,4,2,3,0,1,2,4,0,3,1,2,0,4,1,3,0,2,1,4,0,-1]
+const AFTER_ROUTE    = [-1,1,2,4,1,0,2,0,1,4,0,2,0,3,2,4,0,3,2,0,3,4,3,-1]
+const PLAY_ROUTE     = [-1,0,0,4,0,0,0,1,0,4,1,1,0,1,2,4,1,2,2,1,2,4,3,-1]
+
+const MODES = {
+  day: {
+    key: 'day',
+    title: '甜蜜初遇',
+    tier: '轻甜',
+    heatLevel: 1,
+    barColor: '#ff7197',
+    symbol: '💗',
+    desc: '高甜互动、心动问答、默契对决与约会特权券，越玩越上头',
+    tags: ['🌈 彩虹捷径','🎲 1/3/6点发糖','💥 撞机贴贴'],
+    iconBg: '#ffe6f1',
+    iconFg: '#9d3359',
+    adult: false,
+    storageKey: 'love-flight1',
+    route: STANDARD_ROUTE,
+    labels: ['甜蜜互动','心动问答','默契对决','约会福利','幸运星'],
+    ruleShort: '发糖规则',
+    ruleDesc: [
+      ['掷出 1 点','夸夸税：看着对方眼睛说一句情话或夸 2 个具体优点，额外 +1 心动值。'],
+      ['掷出 3 点','默契快闪：立刻猜拳三局两胜，赢家抢走 2 颗心动值，或指定对方比心拍照。'],
+      ['掷出 6 点','顺风连飞：完成本轮互动后获得「再掷一次」特权（最多连掷 1 次）。'],
+      ['撞机拦截','追上对方时，被撞方可选「乖乖后退 1 格」或「送上 5 秒拥抱/十指紧扣免退格」。'],
+      ['彩虹捷径','落到第 6 格或第 14 格，自动触发飞机直飞第 11 格或第 19 格！']
+    ],
+    crash: {
+      title: '💥 甜蜜撞机！',
+      desc: (a, b) => a + ' 追上了 ' + b + '！',
+      payLabel: '💕 送上 5 秒拥抱 / 十指紧扣（免退格，双方 +2 心动）',
+      retreatLabel: '🏃 乖乖后退 1 格',
+      retreatSteps: 1,
+      heatGain: 4
+    },
+    winText: '这局默契拉满！快一起选个下一次约会的目的地吧～',
+    wishPresets: ['下次约会由赢家选餐厅','赢家获得一杯奶茶兑换券','由输家承包一次洗碗或跑腿'],
+    tasks: [
+      [
+        '面对面距离拉近到一拳以内，用三个具体细节认真夸夸今天的对方。',
+        '十指紧扣晃三下，同时深情对视 10 秒，谁先笑场谁主动抱对方一下。',
+        '给对方起一个今晚专属的肉麻爱称，接下来三回合双方都必须这么叫。',
+        '帮对方轻轻整理一次头发或衣领，再顺势捏捏TA的脸颊。',
+        '给彼此一个 15 秒不许松手、也不许说话的熊抱。',
+        '在对方手背上用指尖写三个字，让TA闭眼猜出你想说什么。',
+        '一起凑近镜头拍一张最鬼马、最亲昵的贴脸纪念照。',
+        '凑到对方耳边哼一段最能代表你此刻心情的歌。',
+        '翻出手机里你最珍藏的一张合照，讲讲当时没说出口的小心思。',
+        '认真看着对方的眼睛，说出一件最近让你觉得“有你真好”的小事。'
+      ],
+      [
+        '第一次偷偷对我动心，或者突然觉得我很可爱，是哪一个瞬间？',
+        '手机相册里有没有存着一张你偷偷很喜欢、却一直没发过的我？',
+        '我做什么小动作或用什么语气说话，会让你瞬间心软毫无抵抗力？',
+        '如果明天突然多出三天免单假期，你最想带我去哪里挥霍？',
+        '认识我之后，你不知不觉染上了什么和我一样的小习惯？',
+        '心情低落累到不想说话时，你最希望我用哪种方式陪在你身边？',
+        '如果可以把我们相处的某一天存成胶片反复重温，你会选哪一天？',
+        '有什么一直想和我一起做、但还没排上日程的小心愿？',
+        '你觉得我们两个人身上最互补、最合拍的地方是什么？',
+        '如果用一种甜品或饮品来形容我，你会选哪一种？为什么？'
+      ],
+      [
+        '数到三，同时喊出你们此刻最想一起吃的夜宵，一样就击掌加分！',
+        '背靠背同时用手比一个 1–5 的数字，三次机会内能同步吗？',
+        '一起闭眼默数 10 秒，看看能不能在几乎同一刻睁开眼睛。',
+        '五秒快问快答：一人连问三个生活小偏好（口味/颜色/习惯），答错罚被捏脸。',
+        '各自写下对方最常挂在嘴边的一句口头禅，同时亮出来对比。',
+        '一人只能用动作和表情演出一种小动物，15 秒内让另一人猜中。',
+        '数到三，同时摆出你们合照时最常用的招牌姿势。',
+        '不提前商量，轮流从 1 数到 10，如果两人撞声就要重来！',
+        '互相猜猜对方此刻最想单曲循环的一首歌，猜对对方清唱两句。',
+        '同时用最浮夸的偶像剧语气对彼此说一句“我好想你”，谁破功谁输！'
+      ],
+      [
+        '颁发「下次电影你拍板」VIP 特权券，附带爆米花与可乐。',
+        '颁发「深夜宵夜跑腿免单券」，随时召唤、绝不推辞。',
+        '现场给对方认真揉肩捏背 30 秒，手法要让老板满意。',
+        '给对方画一张 30 秒灵魂速写，不许擦掉重来，画完签名赠送。',
+        '录一条 10 秒专属撒娇/元气语音，留给对方当明天起床铃声。',
+        '策划一场预算 20 元以内的浪漫小约会，现在就定好主题。',
+        '请对方点一首情歌，两人戴同一副耳机或贴近一起听完第一段。',
+        '定制一个只有你们俩懂的「我想抱抱了」暗号，现场试用一次。',
+        '在对方手心画一颗爱心，再补上一个随时可兑换的「无条件哄人券」。',
+        '把手机交给对方 10 秒，让TA给你挑一张超可爱的新聊天背景或头像。'
+      ],
+      LUCKY_TASKS
+    ]
+  },
+  night: {
+    key: 'night',
+    title: '微醺心动',
+    tier: '微醺',
+    heatLevel: 2,
+    barColor: '#c77dff',
+    symbol: '☾',
+    desc: '灯光调暗后的暧昧拉扯、慢吻耳语、贴身慢舞与心跳问答',
+    tags: ['🌈 彩虹捷径','🎲 1点贴贴/6点连掷','💋 撞机锁吻'],
+    iconBg: '#eae5ff',
+    iconFg: '#614492',
+    adult: true,
+    storageKey: 'love-flight-night1',
+    route: STANDARD_ROUTE,
+    labels: ['亲密拉扯','微醺真心话','氛围挑战','深夜彩蛋','幸运星'],
+    ruleShort: '微醺规则',
+    ruleDesc: [
+      ['掷出 1 点','贴贴税：凑近对方耳边用气声叫一声私密昵称，并在耳垂或脸颊落下一吻。'],
+      ['掷出 6 点','主导连掷：本轮可由掷骰方决定谁来主导动作，结束后获得「再掷一次」机会。'],
+      ['撞机锁吻','拦截对方时，被撞方可选「后退 2 格」或「主动亲吻对方任意部位抵消退格」。'],
+      ['彩虹捷径','落到第 6 格或第 14 格，顺着微醺尾流直飞第 11 格或第 19 格！']
+    ],
+    crash: {
+      title: '💋 撞机锁吻！',
+      desc: (a, b) => a + ' 恰好拦截了 ' + b + '！',
+      payLabel: '💋 主动亲吻对方任意部位（免退格，升温 +8°C）',
+      retreatLabel: '🏃 后退 2 格',
+      retreatSteps: 2,
+      heatGain: 8
+    },
+    winText: '微醺正当时，今晚的晚安收尾就由获胜的一方来拍板吧。',
+    wishPresets: ['今晚由赢家挑选睡前氛围歌单','赢家享受一次五分钟全身放松按摩','今晚由赢家指定一个专属晚安深吻'],
+    tasks: [
+      [
+        '从背后把对方整个人环抱进怀里，鼻尖贴着耳后慢慢呼气 10 秒，再落下一记轻吻。',
+        '十指紧扣按住对方手背，从额头一路缓慢吻到鼻尖，停在唇边一厘米对视 3 秒再吻上去。',
+        '把一个绵长的吻拆成三段：每次微微退开一厘米，看着对方眼睛等TA主动凑近。',
+        '轻吻对方手腕内侧脉搏处，再顺着手臂和锁骨轻滑到下巴。',
+        '让对方闭上眼睛，你用指尖和嘴唇在脸颊、耳垂、唇角随机轻点三次，让TA猜每一次是什么。',
+        '让对方坐好，你坐到TA腿上面对面贴紧，轻轻晃着交换一个 15 秒慢吻。',
+        '帮对方轻揉肩颈和后背一分钟，最后顺势在后颈敏感处轻轻吻一下。',
+        '把对方拉进怀里紧贴胸口，凑在耳廓边用最小的声音说一句今晚专属的撩人情话。',
+        '放一首慢歌，在副歌响起的那一秒顺势搂紧对方的腰，交换一个深吻。',
+        '面对面靠到膝盖相碰，牵起对方的手放在自己心口，感受彼此心跳 15 秒。'
+      ],
+      [
+        '我穿哪类衣服、或者在什么不经意的状态下，最容易让你瞬间走神？',
+        '身上有没有哪个部位你一直很想被我亲吻，却还没好意思直说？',
+        '回忆一次我们之间让你心跳彻底失控的亲密瞬间，讲讲最戳你的细节。',
+        '你更喜欢我温柔低声哄着你，还是突然强势一把把你按进怀里？',
+        '平时两个人独处时，哪个画面最容易让你突然很想把我按住亲？',
+        '第一次接吻之前，你心里其实偷偷演练过什么画面？',
+        '你觉得我什么时候最有致命吸引力？描述一个让你挪不开眼的瞬间。',
+        '哪一句情话最能让你耳朵发烫？哪一句你听了只会忍不住笑场？',
+        '如果今晚可以重演我们最心动的一幕回忆，你想在哪一个细节上加点料？',
+        '在灯光昏暗的房间里，你更偏爱先拥抱慢聊，还是直接用吻开场？'
+      ],
+      [
+        '调暗房间灯光，放一首暧昧慢歌，搂着彼此跳完 30 秒贴面舞。',
+        '近距离眼神锁定 20 秒，不许移开视线也不许笑，先破功的人主动献上一个深吻。',
+        '凑到对方耳边用气声说一句最心动的告白，音量小到唇瓣几乎擦过耳廓才能听清。',
+        '小剧场：假装刚从热闹派对偷偷溜进角落的情侣，用 15 秒演出最欲罢不能的偷吻。',
+        '让对方闭眼 20 秒，你只用温热的呼吸和指腹在耳后、颈侧轻描轮廓，吊足胃口。',
+        '互换角色！模仿对方平时撒娇、吃醋或者故意撩你时的眼神与语气。',
+        '选一句“今晚别睡太早”，分别用害羞、低沉、坏笑三种语气凑近说给对方听。',
+        '各想一个今晚最想收到的吻法，用三个关键词形容让对方猜，猜中立刻兑现。',
+        '轮流把「我最喜欢你靠近我时……」这句话用最直白的心里话补完。',
+        '数到三同时喊出今晚更想要「深吻」还是「慢舞」，一样就立刻兑现 30 秒！'
+      ],
+      [
+        '把主灯关掉只留一盏暖光，由你挑选今晚专属的微醺 BGM 立刻播放。',
+        '送给对方一张「睡前亲密按摩 5 分钟」兑换券，今晚随时有效。',
+        '用指尖在对方锁骨或腰侧慢慢画一颗隐形爱心，再亲吻刚刚画过的地方。',
+        '给对方挑选一套下次约会想看TA穿的穿搭风格，说说为什么最戳你。',
+        '给对方起一个只在关灯独处时才叫的私密称呼，贴在耳边轻喊三声。',
+        '手机全部反扣放远，给彼此一分钟不被任何消息打扰的紧贴拥抱。',
+        '定制一个只有你们俩懂的「我现在想亲你」暗号，并立刻现场测试一次。',
+        '悄悄写一句暧昧的晚安留言藏在枕边或备忘录，等游戏结束后再揭晓。'
+      ],
+      LUCKY_TASKS
+    ]
+  },
+  after: {
+    key: 'after',
+    title: '深夜私语',
+    tier: '升温',
+    heatLevel: 3,
+    barColor: '#d95ba8',
+    symbol: '✦',
+    desc: '直球聊欲望与幻想、蒙眼感官试探、禁手挑逗与亲密指令',
+    tags: ['🌈 渐进路线','🎲 1点撩拨/6点主控','🔥 撞机加码'],
+    iconBg: '#f6e4ff',
+    iconFg: '#784295',
+    adult: true,
+    storageKey: 'love-flight-after1',
+    route: AFTER_ROUTE,
+    labels: ['大胆指令','欲望真心话','感官试探','亲密加码','幸运星'],
+    ruleShort: '升温规则',
+    ruleDesc: [
+      ['渐进路线','前期聚焦欲望真心话与感官试探，中后段逐步升级到大胆指令与亲密加码。'],
+      ['掷出 1 点','近距离撩拨：贴在对方耳边直白说出你此刻最想触碰的一个部位并轻吻耳垂。'],
+      ['掷出 6 点','主控连掷：获得本轮主导权，可指定由谁执行并额外再掷一次骰子。'],
+      ['撞机加码','被撞方可选「后退 2 格」或「接受对方 10 秒耳畔挑逗 / 一个直球私密提问」。']
+    ],
+    crash: {
+      title: '🔥 撞机加码！',
+      desc: (a, b) => a + ' 强势拦截了 ' + b + '！',
+      payLabel: '🔥 接受对方 10 秒耳畔挑逗 / 直球提问（免退格，升温 +10°C）',
+      retreatLabel: '🏃 后退 2 格',
+      retreatSteps: 2,
+      heatGain: 10
+    },
+    winText: '心跳和温度都到位了。放下手机靠在一起，让接下来的夜晚自然发生吧。',
+    wishPresets: ['今晚由赢家全权决定接下来十分钟的节奏','赢家获得一次“无条件听从一次指令”特权','先相拥深吻三十秒再开启下一幕'],
+    tasks: [
+      [
+        '单手把对方的双手轻轻扣过头顶，另一只手沿着下颌滑向锁骨，在颈侧缓慢流连吻满 20 秒。',
+        '贴在对方耳边，用低沉直白的声音说出你待会儿最想对TA做的三件事。',
+        '让对方靠坐好不许动手，你靠近跨坐或俯身贴近，完成一次 20 秒让人坐立难安的近距离挑逗。',
+        '解开对方两颗衣扣或轻轻掀开衣角，沿着腰线一路缓慢轻吻到肚脐附近。',
+        '轻轻含住对方的下唇微咬一下，再用舌尖温柔安抚，持续交换一个 20 秒的湿吻。',
+        '从背后紧贴环住对方，一只手绕到身前缓慢游走，另一只手轻托下巴把TA转过来索吻。',
+        '让对方仰躺在床边，你单膝撑在身侧俯视着TA，从耳垂一路吻到胸口上方。',
+        '握住对方的手腕，亲手带着TA的手贴到你此刻最想被抚摸的地方，示范你最爱的力度。'
+      ],
+      [
+        '亲密时你更享受牢牢掌控节奏，还是彻底放空交给对方来主导一切？',
+        '哪一个前戏小动作最容易让你一秒上头、呼吸立刻乱掉？',
+        '亲密时你最喜欢听到我发出什么声音，或者在你耳边说什么样的话？',
+        '坦白一个你脑海里闪过、最让人脸红心跳的私密幻想场景。',
+        '全黑关灯、开一盏暧昧暖黄小夜灯，还是对着镜子，哪一种氛围最能点燃你？',
+        '有没有哪一种亲密姿势让你觉得格外贴合、特别有沉浸感？描述最让你心动的地方。',
+        '如果今晚解锁一个小情趣（蒙眼、领带轻束、冰块温差、角色扮演），你第一个选哪个？',
+        '亲密过程中你更偏爱慢火拉扯、越忍越想要，还是直奔主题的炽热节奏？',
+        '有没有哪一次亲密让你事后回味了很久，脑海里最难忘的是哪个瞬间？',
+        '你最招架不住我对你用哪种称呼，或者哪句带着一点占有欲的话？'
+      ],
+      [
+        '蒙眼感官局：让对方闭眼或戴上眼罩 30 秒，你交替用指尖、热气和嘴唇探索TA的上半身敏感带。',
+        '红绿灯指挥：你缓慢抚摸并轻吻对方耳垂、锁骨、腰窝与大腿内侧，对方只用“快一点 / 慢一点 / 就这里”实时指挥。',
+        '温差挑逗：含一口微凉的水或温水后立刻轻吻对方颈侧和胸口，感受皮肤瞬间的颤栗。',
+        '禁手 30 秒：接下来 30 秒对方双手只能乖乖放在身后或头顶，任由你肆意亲吻与抚摸。',
+        '羽毛触感：找一条丝巾、衣带或仅用指腹最轻的力道，缓慢划过对方脊背、侧腰和腿根 20 秒。',
+        '一毫米拉扯：选一个对方最敏感的部位，让嘴唇和温热呼吸停在一毫米之外却刻意不碰满 15 秒。',
+        '声控特攻：让对方闭上眼，你贴在左右耳交替轻声倒数 15 秒，每数三声落下一个意外轻吻。',
+        '寻宝地图：轮流在对方身上用嘴唇标记出 3 个你认为最敏感的“宝藏点”，让对方给每一处打分。'
+      ],
+      [
+        '双方各褪去一件外层衣物，由对方亲手帮忙慢慢解开，动作越慢越好。',
+        '30 秒主导小剧场：本轮掷骰方化身绝对主导者，称呼、姿势和亲吻位置全听主导方发号施令。',
+        '把对方拉到床边坐好，俯身或单膝跪在身前，从膝盖内侧一路缓慢向上轻吻到腰际。',
+        '互换一件上衣，或者让其中一人只穿着对方的衬衫继续接下来的回合。',
+        '关掉刺眼灯光，贴身靠在一起进行 30 秒“只许隔着衣服亲吻和磨蹭”的耐力挑战。',
+        '由对方躺好放松，你花一分钟认真按摩TA的后腰、臀侧与大腿外侧，顺势将气氛拉满。',
+        '在对方腰侧或锁骨留下一道淡淡的吻痕，作为今晚专属的“心动盖章”。'
+      ],
+      LUCKY_TASKS
+    ]
+  },
+  play: {
+    key: 'play',
+    title: '炽热实战',
+    tier: '高燃',
+    heatLevel: 4,
+    barColor: '#ff4d79',
+    symbol: '♥',
+    desc: '大胆分层前戏、骰点褪衣博弈、手口升温与多变实战体位',
+    tags: ['🔥 分段推进','👗 1/2点褪衣','💥 撞机脱衣'],
+    iconBg: '#fbe4ef',
+    iconFg: '#98375b',
+    adult: true,
+    storageKey: 'love-flight-play1',
+    route: PLAY_ROUTE,
+    labels: ['大胆前戏','手口升温','实战体位','余温绵长','幸运星'],
+    ruleShort: '褪衣规则',
+    ruleDesc: [
+      ['开局四件','双方各默认 4 层衣物槽（可在角色卡直接点按增减），随骰点和撞机层层褪去。'],
+      ['掷出 1 点','自脱惩罚：当前玩家自己慢慢褪去 1 件衣物（若已清零则听从对方 20 秒贴身指令）。'],
+      ['掷出 2 点','亲手解衣：由对方亲手替你褪去 1 件衣物，并顺势轻吻露出的部位 15 秒。'],
+      ['掷出 6 点','王牌主控：指定对方褪去 1 件衣物或执行 20 秒指令，且本轮结束后再掷一次！'],
+      ['撞机褪衣','追上对方触发拦截：被撞方可选「褪去 1 件衣物（对方可亲手帮忙）」或「后退 2 格」。'],
+      ['分段节奏','前段主攻大胆前戏，中段切入手口升温与实战体位，尾段自然衔接到余温绵长。']
+    ],
+    crash: {
+      title: '🔥 撞机褪衣！',
+      desc: (a, b) => a + ' 正面拦截了 ' + b + '！',
+      payLabel: '👗 褪去 1 件衣物 / 接受 20 秒主导前戏（由拦截方亲手帮忙）',
+      retreatLabel: '🏃 保留衣物，后退 2 格',
+      retreatSteps: 2,
+      heatGain: 12,
+      stripOther: true
+    },
+    winText: '高燃航线完美抵达终点！放下手机，享受接下来的二人世界和温柔余温吧。',
+    wishPresets: ['今晚由赢家钦点下一轮最想解锁的姿势','结束后赢家享受专属抱抱与温水伺候','由赢家掌控接下来的所有节奏'],
+    tasks: [
+      [
+        '慢火褪衣：面对面近距离站好或坐好，一边保持深吻一边替对方慢慢褪去一件衣物，指尖顺势滑过刚露出的肌肤。',
+        '蒙眼禁手挑逗：让对方仰躺闭眼或蒙上眼罩、双手举过头顶，你用嘴唇和舌尖从耳廓一路流连吻到锁骨、胸口与小腹，持续 45 秒。',
+        '大腿内侧游走：让对方放松仰躺，你从膝盖开始用温热的掌心与嘴唇沿着大腿内侧缓缓向上试探，刻意在边缘徘徊 30 秒。',
+        '背部与腰窝吻痕：让对方趴好，双手顺着脊柱按压放松，再一路吻过肩胛骨、腰窝与臀部曲线，节奏由轻渐重 40 秒。',
+        '隔衣贴身磨蹭：跨坐或紧贴在对方身上，用身体缓慢贴合磨蹭 30 秒，同时贴在耳边用低哑的声音撩拨对方的呼吸。',
+        '丝巾/领带轻束：用柔软的丝巾或领带轻轻绕住对方手腕（或单手扣紧），在接下来 30 秒里由你完全主导亲吻与爱抚的节奏。',
+        '视觉升温挑逗：退后一步，在昏暗灯光下放慢速度展示并褪去一件自己的衣物，期间只许对方看、不许动手碰满 20 秒。',
+        '胸口与颈侧双攻：一边吮吻对方的耳垂与颈侧，另一只手同步探索胸前与腰侧，听着对方的呼吸变化随时加重力道 30 秒。',
+        '镜前背后拥吻：若房间有镜子就一起站在镜前（或背靠胸膛贴紧），从背后紧抱住对方，让TA看着镜子里被你亲吻抚摸的模样 30 秒。',
+        '冰火温差前戏：含一口微凉的水后吻过对方颈侧与胸口，随即用炽热的嘴唇和掌心覆盖上去，反复制造战栗反差。',
+        '指尖寻敏游戏：让对方完全放松，你用指腹极轻地描绘对方小腹、胯骨和臀侧的线条，越靠近敏感区越放慢速度吊足胃口 30 秒。',
+        '耳语发令枪：俯身紧贴在对方耳边，一边贴合身体一边直白描述接下来想如何占有TA，把期待感彻底点燃。'
+      ],
+      [
+        '手心引路：由接受方握住你的手直接带到敏感处，按TA最爱的速度与力度用手爱抚 45 秒，随时微调节奏。',
+        '深度口爱邀请：放慢开场节奏，先用温热的呼吸和轻吻在外围逗弄 15 秒，再逐步深入持续 45 秒，观察对方的身体反馈。',
+        '手口并进：一边用手稳稳掌握节奏，另一边用嘴唇和舌尖交替轻舔或吮吸敏感区域，制造层层叠加的快感。',
+        '互相自慰观赏：两人并排紧靠着各自抚摸自己的身体，凑在彼此耳边接吻低语，看着对方一步步沉浸其中 40 秒。',
+        '慢动作折磨：选定对方最喜欢的用手或用嘴方式，刻意放慢到平时一半的速度拉长每一秒触感，坚持 30 秒再突然加速。',
+        '唇舌绕行：避开最中心点，用舌尖和嘴唇围绕周边与腿根缓缓画圈亲吻 25 秒，等对方忍不住出声求加速再精准落下。',
+        '节奏接力：先由一方亲自示范自己最容易上头的触摸手法 15 秒，再换另一方原样复刻并加码升级 30 秒。',
+        '双人同步探索：侧躺或 69 贴近姿势，两人同时用手或嘴回应彼此，比比看谁先让对方呼吸失控。',
+        '紧抱低喘配合：一人负责用嘴或手持续制造刺激，另一只手十指紧扣握紧对方，让彼此的情绪与呼吸彻底同频。',
+        '边亲边引导：保持深吻不断，一只手往下探索敏感带，根据对方唇间的呼吸急促程度决定快慢与深浅。'
+      ],
+      [
+        '经典传教士升级：面对面仰卧贴合，在仰卧方腰臀下方垫一只软枕抬高角度，保持眼神锁定与深吻，先慢后快掌握节奏。',
+        '女上/上位主控：一方仰躺放松，另一方跨坐上位，由上方掌控深浅、角度与画圈节奏，下方双手紧握腰胯配合。',
+        '侧卧贴身拥抱：两人同向侧躺，后方紧贴对方脊背环抱住胸前与腰部，小幅度贴合推进，同时吻遍耳后与后颈。',
+        '床边深契合：接收方仰躺到床沿、双腿搭在对方肩头或腰侧，另一方站在床边发力，借高度差解锁更深角度。',
+        '背后趴卧贴合：前方俯身靠在软枕上放松腰背，后方从背后贴近掌控节奏，一只手轻扶腰窝感受曲线起伏。',
+        '坐姿面对面相拥：一方稳坐床沿或沙发，另一方跨坐面对面紧贴环住脖颈，一边深吻一边借腰腹律动。',
+        '反向跨坐视角：一方仰躺，另一方背对着跨坐上位，感受截然不同的视觉冲击与发力角度，双手可扶住膝盖稳住节奏。',
+        '十秒停顿杀：保持最紧密的贴合状态突然静止 15 秒不动，只靠眼神对视、深吻和贴耳低语感受彼此剧烈心跳，再骤然重启。',
+        '慢深变奏曲：刻意采用“三下极慢极深 + 五下轻快短促”的交替节奏持续一分钟，彻底打乱对方呼吸。',
+        '剪刀交叉侧入：两人面对面侧躺、双腿自然交错缠绕，解放双手自由爱抚对方后背与敏感处，温柔又缠绵。'
+      ],
+      [
+        '相拥平复：放下手机关掉亮屏，紧贴着抱满一分钟，感受彼此逐渐平缓的心跳与余温。',
+        '温水与清理：起身给彼此倒一杯温水、递上热毛巾或纸巾，细心帮对方盖好被子。',
+        '耳畔夸奖：各说一句刚才最让你沉醉、最上头的瞬间，把心动的余韵留进记忆里。',
+        '温柔轻抚：用指尖轻轻梳过对方微湿的头发和额角，在额头与鼻尖落下一串细碎安抚吻。',
+        '枕边懒聊：窝在被窝里什么也不必做，靠在彼此肩头安静聊会儿天，或者直接相拥入睡。',
+        '明日回响：约定明天发一条只有你们俩懂的暗号消息，偷偷回味今晚的炽热时刻。'
+      ],
+      LUCKY_TASKS
+    ]
+  }
+}
+
+const MODE_ORDER = ['day','night','after','play']
+const PREFS_KEY = 'love-flight-prefs2'
+
+let activeMode = window.__INIT_MODE__ || 'day'
+let CFG = MODES[activeMode]
+let ROUTE = CFG.route
+let FINISH = ROUTE.length - 1
+
+let prefs = { names: ['垂耳软兔','元气柴柴'], pets: ['bunny','shiba'], sound: true }
+let state = createDefaultState()
+let tiles = []
+let busy = false
+let audio = null
+let modalClosable = true
+let activeTimerId = null
+let tipTimerId = null
+let recentTile = -1
+
+function createDefaultState() {
+  return {
+    pos: [0,0],
+    step: 0,
+    die: 5,
+    pending: null,
+    win: false,
+    used: [[],[],[],[],[]],
+    log: [],
+    wish: '',
+    hearts: [0,0],
+    layers: [4,4],
+    heat: 36.5,
+    spiceRule: true,
+    streak: 0
+  }
+}
+
+function loadPrefs() {
+  let raw = null
+  try { raw = JSON.parse(localStorage.getItem(PREFS_KEY)) } catch {}
+  if (!raw) {
+    // Migrate from v1 prefs or legacy mode key
+    try { raw = JSON.parse(localStorage.getItem('love-flight-prefs1')) } catch {}
+    if (!raw) {
+      try { raw = JSON.parse(localStorage.getItem(CFG.storageKey)) } catch {}
+    }
+  }
+  if (raw && typeof raw === 'object') {
+    if (Array.isArray(raw.names) && raw.names.length === 2) {
+      prefs.names = raw.names.map((n, i) => (typeof n === 'string' && n.trim()) ? n.trim().slice(0, 10) : prefs.names[i])
+    }
+    if (Array.isArray(raw.pets) && raw.pets.length === 2) {
+      prefs.pets = raw.pets.map((p, i) => PETS[p] ? p : prefs.pets[i])
+      if (prefs.pets[0] === prefs.pets[1]) prefs.pets[1] = PET_ORDER.find(k => k !== prefs.pets[0])
+    }
+    if (typeof raw.sound === 'boolean') prefs.sound = raw.sound
+  }
+}
+
+function loadModeState(modeKey) {
+  const cfg = MODES[modeKey]
+  const fresh = createDefaultState()
+  let raw = null
+  try { raw = JSON.parse(localStorage.getItem(cfg.storageKey)) } catch {}
+  if (!raw || typeof raw !== 'object') return fresh
+
+  const fin = cfg.route.length - 1
+  if (Array.isArray(raw.pos) && raw.pos.length === 2) {
+    fresh.pos = raw.pos.map(v => Number.isInteger(v) ? Math.max(0, Math.min(fin, v)) : 0)
+  }
+  if (Number.isInteger(raw.step) && raw.step >= 0) fresh.step = raw.step
+  if (Number.isInteger(raw.die) && raw.die >= 1 && raw.die <= 6) fresh.die = raw.die
+  if (typeof raw.win === 'boolean') fresh.win = raw.win
+  if (typeof raw.wish === 'string') fresh.wish = raw.wish.trim().slice(0, 28)
+  if (typeof raw.spiceRule === 'boolean') fresh.spiceRule = raw.spiceRule
+  if (typeof raw.heat === 'number' && isFinite(raw.heat)) fresh.heat = Math.max(36.5, Math.min(99.9, raw.heat))
+  if (Number.isInteger(raw.streak) && raw.streak >= 0) fresh.streak = raw.streak
+  if (Array.isArray(raw.hearts) && raw.hearts.length === 2) {
+    fresh.hearts = raw.hearts.map(v => Number.isInteger(v) && v >= 0 ? v : 0)
+  }
+  if (Array.isArray(raw.layers) && raw.layers.length === 2) {
+    fresh.layers = raw.layers.map(v => Number.isInteger(v) ? Math.max(0, Math.min(4, v)) : 4)
+  }
+  if (Array.isArray(raw.used) && raw.used.length === 5) {
+    fresh.used = raw.used.map((arr, t) =>
+      Array.isArray(arr) ? arr.filter(idx => Number.isInteger(idx) && idx >= 0 && idx < cfg.tasks[t].length) : []
+    )
+  }
+  if (raw.pending && typeof raw.pending === 'object') {
+    const { type, index, diceEvent, extraTurn, shortcutFrom, encounter } = raw.pending
+    if (Number.isInteger(type) && type >= 0 && type < 5 && Number.isInteger(index) && index >= 0 && index < cfg.tasks[type].length) {
+      fresh.pending = {
+        type,
+        index,
+        encounter: Boolean(encounter),
+        diceEvent: typeof diceEvent === 'string' ? diceEvent : '',
+        extraTurn: Boolean(extraTurn),
+        shortcutFrom: Number.isInteger(shortcutFrom) ? shortcutFrom : 0
+      }
+    }
+  }
+  if (Array.isArray(raw.log)) {
+    fresh.log = raw.log.filter(item => item && typeof item.text === 'string' && typeof item.label === 'string').slice(-60)
+  }
+  return fresh
+}
+
+function getModeProgressText(modeKey) {
+  const s = loadModeState(modeKey)
+  if (s.win) return '已通关'
+  const best = Math.max(s.pos[0], s.pos[1])
+  return best > 0 ? '进行中 ' + best + '/23' : '新开局'
+}
+
+function savePrefs() { try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)) } catch {} }
+function save() { savePrefs(); try { localStorage.setItem(CFG.storageKey, JSON.stringify(state)) } catch {} }
+
+loadPrefs()
+
+// Helpers
+const player = () => state.step % 2
+const roundNum = () => Math.floor(state.step / 2) + 1
+const safe = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
+const name = i => safe(prefs.names[i])
+const icon = id => '<svg viewBox="0 0 64 64" aria-hidden="true"><use href="#'+id+'"/></svg>'
+const petAv = i => icon('av-' + prefs.pets[i])
+const delay = t => new Promise(resolve => setTimeout(resolve, t))
+
+function bumpHeat(delta) {
+  state.heat = Math.min(99.9, +(state.heat + delta).toFixed(1))
+}
+
+// Web Audio Synth (click-free soft envelope)
+function tone(freq, duration = .14, vol = .07, type = 'sine') {
+  const Ctx = window.AudioContext || window.webkitAudioContext
+  if (!prefs.sound || !Ctx) return
+  try {
+    audio ??= new Ctx()
+    if (audio.state === 'suspended') audio.resume().catch(() => {})
+    const now = audio.currentTime
+    const osc = audio.createOscillator()
+    const gain = audio.createGain()
+    osc.type = type
+    osc.frequency.setValueAtTime(freq, now)
+    gain.gain.setValueAtTime(0.0001, now)
+    gain.gain.linearRampToValueAtTime(vol, now + 0.008)
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + duration)
+    osc.connect(gain)
+    gain.connect(audio.destination)
+    osc.start(now)
+    osc.stop(now + duration + 0.01)
+  } catch {}
+}
+function chord(freqs, stepMs = 80, duration = .24, vol = .065) {
+  freqs.forEach((f, i) => setTimeout(() => tone(f, duration, vol), i * stepMs))
+}
+
+// Parse Chinese/Arabic duration for built-in timer
+function parseCnNum(str) {
+  if (/^\d+$/.test(str)) return Number(str)
+  const map = { 一:1, 二:2, 两:2, 三:3, 四:4, 五:5, 六:6, 七:7, 八:8, 九:9 }
+  if (str === '十') return 10
+  if (str.startsWith('十')) return 10 + (map[str[1]] || 0)
+  if (str.endsWith('十')) return (map[str[0]] || 1) * 10
+  const parts = str.split('十')
+  if (parts.length === 2) return (map[parts[0]] || 1) * 10 + (map[parts[1]] || 0)
+  return map[str] || 0
+}
+function extractDuration(text) {
+  const m = text.match(/(最后)?([一二两三四五六七八九十\d]{1,3})\s*(秒钟?|分钟?)/)
+  if (!m || m[1]) return 0
+  const num = parseCnNum(m[2])
+  if (!num || num > 600) return 0
+  return m[3].startsWith('分') ? num * 60 : num
+}
+function formatClock(sec) {
+  return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0')
+}
+
+// Tile Toast
+function showTileTip(msg, ms = 2500) {
+  tileTip.textContent = msg
+  tileTip.classList.add('show')
+  clearTimeout(tipTimerId)
+  tipTimerId = setTimeout(() => tileTip.classList.remove('show'), ms)
+}
+
+// Rebuild Board Tiles for Active Mode
+function buildBoard() {
+  board.querySelectorAll('.tile').forEach(el => el.remove())
+  tiles = ROUTE.map((type, i) => {
+    const t = document.createElement('div')
+    const [col, row] = i < 6 ? [1, 6 - i] : i <= 12 ? [i - 4, 1] : i <= 17 ? [8, i - 11] : [25 - i, 6]
+    t.style.gridArea = row + '/' + col
+    t.className = 'tile ' + (i === 0 ? 'start' : i === FINISH ? 'end' : COLORS[type])
+    const jumpTo = SHORTCUTS[i]
+    t.innerHTML = i === 0
+      ? '起点'
+      : i === FINISH
+        ? icon('flag') + '<span>终点</span>'
+        : '<small>' + i + '</small>' + icon(ICONS[type]) + (jumpTo ? '<em class="jump-tag">✈' + jumpTo + '</em>' : '')
+    const tipText = i === 0
+      ? '起点 · 旅程从这里起飞'
+      : i === FINISH
+        ? '终点 · 第 ' + FINISH + ' 格，率先抵达获胜'
+        : '第 ' + i + ' 格 · ' + CFG.labels[type] +
+          (jumpTo ? '（🌈 彩虹捷径：直飞第 ' + jumpTo + ' 格！）' : type === 4 ? '（顺风再飞 1–3 格）' : '')
+    t.title = tipText
+    t.onclick = () => showTileTip(tipText)
+    board.append(t)
+    return t
+  })
+  $('.legend').innerHTML = CFG.labels.map((l, i) => '<span>' + icon(ICONS[i]) + l + '</span>').join('')
+}
+
+// Draw Dice Face
+function drawDie(n) {
+  const dots = [[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]][n - 1]
+  const isNight = CFG.adult
+  const bodyFill = isNight ? '#f8f3ff' : '#ffffff'
+  const baseFill = isNight ? '#cabee0' : '#d5e1f4'
+  const baseStroke = isNight ? '#a79ac2' : '#b6cae7'
+  const topStroke = isNight ? '#dfd5f2' : '#c4d5ed'
+  const dotFill = activeMode === 'after' ? '#b33d86' : activeMode === 'play' ? '#c93464' : '#ff6185'
+  diceSvg.innerHTML = '<g transform="rotate(11 50 50)"><rect x="10" y="10" width="80" height="83" rx="19" fill="'+baseFill+'" stroke="'+baseStroke+'" stroke-width="2"/><rect x="10" y="6" width="80" height="78" rx="19" fill="'+bodyFill+'" stroke="'+topStroke+'" stroke-width="2.5"/>' +
+    dots.map(d => '<circle cx="'+(29 + d % 3 * 21)+'" cy="'+(24 + Math.floor(d / 3) * 21)+'" r="'+(n === 1 ? 11 : 7)+'" fill="'+dotFill+'"/>').join('') + '</g>'
+  diceSvg.setAttribute('aria-label', '骰子 ' + n + ' 点')
+}
+
+function updatePilots() {
+  pilot0.setAttribute('href', '#pet-' + prefs.pets[0])
+  pilot1.setAttribute('href', '#pet-' + prefs.pets[1])
+}
+
+// Render All UI State
+function render(movingPlayer = -1) {
+  const p = player()
+  $('#round').textContent = String(roundNum()).padStart(2, '0')
+  updatePilots()
+
+  // Heat / Hearts chip
+  if (activeMode === 'day') {
+    const totalHearts = state.hearts[0] + state.hearts[1]
+    heatChip.textContent = '💗 心动 ' + totalHearts
+  } else {
+    heatChip.textContent = '🔥 ' + state.heat.toFixed(1) + '°C'
+  }
+
+  tiles.forEach((t, idx) => t.classList.toggle('recent', idx === recentTile))
+  document.querySelectorAll('.pawn').forEach(a => a.remove())
+
+  $('.players').innerHTML = state.pos.map((pos, i) => {
+    const pawn = document.createElement('div')
+    pawn.className = 'pawn' + (pos === state.pos[1 - i] ? ' pair' + i : '') + (i === movingPlayer ? ' hop' : '')
+    pawn.innerHTML = petAv(i)
+    tiles[pos].append(pawn)
+
+    let subHtml = ''
+    if (activeMode === 'play' && state.spiceRule) {
+      const pips = Array.from({ length: 4 }, (_, idx) => '<span class="' + (idx < state.layers[i] ? '' : 'pip-off') + '">👗</span>').join('')
+      subHtml = '<div class="p-sub"><span>衣物阶梯</span><span class="layer-pips">' + pips + '</span></div>'
+    } else if (activeMode === 'day') {
+      subHtml = '<div class="p-sub"><span>心动值 ♥ ' + state.hearts[i] + '</span><span>点我换形象</span></div>'
+    } else {
+      subHtml = '<div class="p-sub"><span>' + PETS[prefs.pets[i]].name + '</span><span>点我换形象</span></div>'
+    }
+
+    const activeTag = state.win ? '获胜' : (state.streak > 0 && p === i ? '连掷中' : '行动中')
+    return '<button type="button" class="player ' + COLORS[i] + (p === i ? ' active' : '') + '" title="点击修改昵称或更换萌宠" ' + (busy ? 'disabled' : '') + '>' +
+      petAv(i) +
+      '<div class="details"><div class="row"><strong>' + name(i) + '</strong>' +
+      (p === i ? '<span class="tag">' + activeTag + '</span>' : '') +
+      '</div><div class="meter"><div class="track"><div style="width:' + (pos / FINISH * 100) + '%"></div></div>' + pos + ' / ' + FINISH + '</div>' +
+      subHtml + '</div></button>'
+  }).join('')
+
+  document.querySelectorAll('.player').forEach((b, i) => { b.onclick = () => openRoster(i) })
+  $('#turn').innerHTML = (state.win ? '恭喜 ' : busy ? '正在飞行 · ' : state.streak > 0 ? '顺风连掷 · ' : '轮到 ') +
+    '<b class="' + COLORS[p] + '">' + name(p) + '</b>' + (state.win ? ' 获胜！' : busy ? '' : ' 啦！')
+
+  rollBtn.disabled = busy
+  diceBtn.disabled = busy
+  $('#reset').disabled = busy
+  $('#help').disabled = busy
+  modeTrigger.disabled = busy
+  logBtn.disabled = busy
+  rosterBtn.disabled = busy
+  wishBtn.disabled = busy
+  ruleBtn.disabled = busy
+  $('#roll span').textContent = state.win ? '再来一局' : busy ? '飞行中…' : state.streak > 0 ? '再掷一次！' : '掷骰子'
+
+  // Quick bar
+  $('#wishText').textContent = state.wish ? '🎁 ' + state.wish : '🎁 终点心愿…'
+  wishBtn.classList.toggle('has-wish', Boolean(state.wish))
+  ruleBtn.textContent = '🎲 ' + CFG.ruleShort + (state.spiceRule ? '·开' : '·关')
+  ruleBtn.classList.toggle('rule-on', state.spiceRule)
+
+  // Mode trigger pill
+  modeTrigger.innerHTML = '<span class="mode-dot" aria-hidden="true">' + CFG.symbol + '</span><span>' + CFG.title + '</span><span class="mode-tier">' + CFG.tier + '</span><span class="mode-caret" aria-hidden="true">▾</span>'
+  modeTrigger.title = '切换模式（当前：' + CFG.title + '）'
+
+  // Journal count badge
+  const oldBadge = logBtn.querySelector('.nav-badge')
+  if (oldBadge) oldBadge.remove()
+  if (state.log.length > 0) {
+    const badge = document.createElement('span')
+    badge.className = 'nav-badge'
+    badge.textContent = state.log.length > 99 ? '99+' : String(state.log.length)
+    logBtn.append(badge)
+  }
+
+  drawDie(state.die)
+  soundUI()
+}
+
+function soundUI() {
+  const sBtn = $('#sound')
+  sBtn.title = prefs.sound ? '关闭音效' : '开启音效'
+  sBtn.setAttribute('aria-label', sBtn.title)
+  sBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9H7L12 5V19L7 15H3Z"/><path d="' + (prefs.sound ? 'M16 8Q20 12 16 16M19 5Q26 12 19 19' : 'M16 9L22 15M16 15L22 9') + '"/></svg>'
+}
+$('#sound').onclick = () => { prefs.sound = !prefs.sound; savePrefs(); soundUI(); tone(780, .11) }
+
+// Dialog Engine
+function clearTimer() {
+  if (activeTimerId) { clearInterval(activeTimerId); activeTimerId = null }
+}
+dialog.addEventListener('cancel', e => { if (!modalClosable) e.preventDefault() })
+dialog.addEventListener('click', e => { if (e.target === dialog && modalClosable) dialog.close() })
+dialog.addEventListener('close', () => { clearTimer() })
+
+function openModal(html, { primary = null, secondary = [], closable = true, keepOpen = false, guardMs = 0 } = {}) {
+  clearTimer()
+  modalClosable = closable
+  dialog.innerHTML = '<div class="card-body">' + html + '</div>'
+
+  const openedAt = Date.now()
+  const makeBtn = ([title, action], cls, closeFirst = true) => {
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.textContent = title
+    b.className = cls
+    b.onclick = () => {
+      if (guardMs && Date.now() - openedAt < guardMs) return
+      if (closeFirst) dialog.close()
+      action?.()
+    }
+    return b
+  }
+
+  if (primary) dialog.append(makeBtn([primary[0], primary[1]], 'primary', primary[2] !== false))
+  if (secondary.length) {
+    const row = document.createElement('div')
+    row.className = 'btn-row'
+    secondary.forEach(item => row.append(makeBtn([item[0], item[1]], 'secondary', item[2] !== false)))
+    dialog.append(row)
+  }
+
+  if (!dialog.open || !keepOpen) {
+    if (dialog.open) dialog.close()
+    dialog.showModal()
+  }
+  const heading = dialog.querySelector('h2')
+  if (heading && guardMs > 0) { heading.tabIndex = -1; heading.focus({ preventScroll: true }) }
+}
+
+// Countdown Timer Widget
+function mountTimer(totalSec) {
+  const box = dialog.querySelector('.timer-box')
+  if (!box || !totalSec) return
+  let remain = totalSec
+  let running = false
+  const clockEl = box.querySelector('.timer-val')
+  const stateEl = box.querySelector('.timer-state')
+  const fillEl = box.querySelector('.timer-fill')
+  const toggleBtn = box.querySelector('[data-timer="toggle"]')
+  const resetBtn = box.querySelector('[data-timer="reset"]')
+
+  const sync = () => {
+    clockEl.textContent = formatClock(remain)
+    fillEl.style.width = (remain / totalSec * 100) + '%'
+    box.classList.toggle('done', remain === 0)
+    if (remain === 0) {
+      stateEl.textContent = '时间到 ✨'
+      toggleBtn.textContent = '再计一次'
+    } else if (running) {
+      stateEl.textContent = '计时中…'
+      toggleBtn.textContent = '暂停'
+    } else {
+      stateEl.textContent = remain === totalSec ? '推荐时长' : '已暂停'
+      toggleBtn.textContent = remain === totalSec ? '开始倒计时' : '继续'
+    }
+  }
+  toggleBtn.onclick = () => {
+    if (running) { clearTimer(); running = false; sync(); return }
+    if (remain === 0) remain = totalSec
+    running = true
+    tone(660, .09, .05)
+    sync()
+    activeTimerId = setInterval(() => {
+      remain = Math.max(0, remain - 1)
+      sync()
+      if (remain === 0) {
+        clearTimer(); running = false
+        chord([587, 784, 1046], 110, .32, .07)
+        sync()
+      }
+    }, 1000)
+  }
+  resetBtn.onclick = () => { clearTimer(); running = false; remain = totalSec; sync() }
+  sync()
+}
+
+// Character Customizer (Self-input Name + Random Name + 8 Original Animal Avatars)
+function randomNickname(petKey, exclude = '') {
+  const pool = [...PETS[petKey].names, ...RANDOM_NAMES].filter(n => n !== exclude)
+  return pool[Math.floor(Math.random() * pool.length)]
+}
+
+function openRoster(initialIdx = 0) {
+  let tab = initialIdx
+  const draftNames = [...prefs.names]
+  const draftPets = [...prefs.pets]
+  const draftLayers = [...state.layers]
+
+  const drawRoster = () => {
+    const other = 1 - tab
+    const petHtml = PET_ORDER.map(key => {
+      const pet = PETS[key]
+      const sel = draftPets[tab] === key
+      const isOther = draftPets[other] === key
+      return '<button type="button" class="pet-opt' + (sel ? ' selected' : '') + (isOther ? ' other' : '') + '" data-pet="' + key + '">' +
+        icon('av-' + key) + '<span>' + pet.name + '</span></button>'
+    }).join('')
+
+    const layerAdjustHtml = activeMode === 'play'
+      ? '<div class="toggle-row" style="cursor:default;margin-top:4px"><span>当前衣物阶梯（' + draftLayers[tab] + ' 件）</span><div style="display:flex;gap:6px"><button type="button" class="mini-btn" style="height:32px;padding:0 11px" data-layer="-1">−1</button><button type="button" class="mini-btn" style="height:32px;padding:0 11px" data-layer="1">+1</button></div></div>'
+      : ''
+
+    openModal(
+      '<h2>自定义双人角色</h2><p class="meta">自由输入昵称或一键随机，选中的萌宠会同步坐进飞机驾驶舱！</p>' +
+      '<div class="roster-tabs">' +
+        '<button type="button" class="roster-tab' + (tab === 0 ? ' active' : '') + '" data-tab="0">' + icon('av-' + draftPets[0]) + '<span>' + safe(draftNames[0]) + '</span></button>' +
+        '<button type="button" class="roster-tab' + (tab === 1 ? ' active' : '') + '" data-tab="1">' + icon('av-' + draftPets[1]) + '<span>' + safe(draftNames[1]) + '</span></button>' +
+      '</div>' +
+      '<div class="name-row">' +
+        '<input type="text" id="rosterName" aria-label="玩家昵称" maxlength="10" value="' + safe(draftNames[tab]) + '" placeholder="输入 1–10 字昵称">' +
+        '<button type="button" class="mini-btn" id="randOne">🎲 随机</button>' +
+      '</div>' +
+      '<div class="pet-grid">' + petHtml + '</div>' +
+      layerAdjustHtml,
+      {
+        keepOpen: dialog.open,
+        primary: ['保存角色', () => {
+          prefs.names = draftNames.map((n, i) => n.trim().slice(0, 10) || PETS[draftPets[i]].name)
+          prefs.pets = [...draftPets]
+          if (activeMode === 'play') state.layers = [...draftLayers]
+          save()
+          render()
+        }],
+        secondary: [
+          ['✨ 双人随机搭配', () => {
+            const shuffled = [...PET_ORDER].sort(() => Math.random() - 0.5)
+            draftPets[0] = shuffled[0]
+            draftPets[1] = shuffled[1]
+            draftNames[0] = randomNickname(draftPets[0])
+            draftNames[1] = randomNickname(draftPets[1], draftNames[0])
+            tone(660, .1)
+            drawRoster()
+          }, false],
+          ['取消']
+        ]
+      }
+    )
+
+    const inp = $('#rosterName')
+    inp.oninput = () => {
+      draftNames[tab] = inp.value
+      const tabLabel = dialog.querySelector('.roster-tab[data-tab="' + tab + '"] span')
+      if (tabLabel) tabLabel.textContent = inp.value.trim() || PETS[draftPets[tab]].name
+    }
+    inp.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) $('dialog .primary').click() }
+
+    $('#randOne').onclick = () => {
+      const choices = PET_ORDER.filter(k => k !== draftPets[other] && k !== draftPets[tab])
+      draftPets[tab] = choices[Math.floor(Math.random() * choices.length)]
+      draftNames[tab] = randomNickname(draftPets[tab], draftNames[other])
+      tone(740, .09)
+      drawRoster()
+    }
+
+    dialog.querySelectorAll('.roster-tab').forEach(btn => {
+      btn.onclick = () => { tab = Number(btn.dataset.tab); drawRoster() }
+    })
+    dialog.querySelectorAll('.pet-opt').forEach(btn => {
+      btn.onclick = () => {
+        const picked = btn.dataset.pet
+        if (picked === draftPets[other]) draftPets[other] = draftPets[tab] // smart swap so pawns stay distinct
+        draftPets[tab] = picked
+        tone(587, .08)
+        drawRoster()
+      }
+    })
+    dialog.querySelectorAll('[data-layer]').forEach(btn => {
+      btn.onclick = () => {
+        draftLayers[tab] = Math.max(0, Math.min(4, draftLayers[tab] + Number(btn.dataset.layer)))
+        drawRoster()
+      }
+    })
+  }
+  drawRoster()
+}
+rosterBtn.onclick = () => openRoster(player())
+
+// Winner's Wish Dialog
+wishBtn.onclick = () => {
+  const chips = CFG.wishPresets.map(w => '<button type="button" class="wish-chip" data-wish="' + safe(w) + '">' + safe(w) + '</button>').join('')
+  openModal(
+    icon('gift') + '<h2>约定终点心愿</h2><p class="meta">率先抵达第 ' + FINISH + ' 格的玩家将兑现这份奖励</p>' +
+    '<input type="text" aria-label="终点心愿" maxlength="28" value="' + safe(state.wish) + '" placeholder="输入你们的赢家奖励…">' +
+    '<div class="wish-chips">' + chips + '</div>',
+    {
+      primary: ['保存心愿', () => { state.wish = $('dialog input').value.trim().slice(0, 28); save(); render() }],
+      secondary: state.wish ? [['清空', () => { state.wish = ''; save(); render() }], ['取消']] : [['取消']]
+    }
+  )
+  const inp = $('dialog input')
+  dialog.querySelectorAll('.wish-chip').forEach(btn => { btn.onclick = () => { inp.value = btn.dataset.wish; inp.focus() } })
+  inp.focus()
+  inp.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) $('dialog .primary').click() }
+}
+
+// Special Dice & Crash Rules Dialog
+ruleBtn.onclick = () => {
+  const items = CFG.ruleDesc.map(([tag, desc]) =>
+    '<div class="rule-item"><span class="rule-badge">' + safe(tag) + '</span><span>' + safe(desc) + '</span></div>'
+  ).join('')
+  openModal(
+    icon('bolt') + '<h2>' + CFG.title + ' · ' + CFG.ruleShort + '</h2>' +
+    '<div class="rule-list">' + items + '</div>' +
+    '<label class="toggle-row"><span>开启「' + CFG.ruleShort + '」（骰点特效 + 撞机对决）</span><input type="checkbox" id="ruleToggle"' + (state.spiceRule ? ' checked' : '') + '></label>',
+    { primary: ['知道了'] }
+  )
+  $('#ruleToggle').onchange = e => {
+    state.spiceRule = e.target.checked
+    save()
+    render()
+  }
+}
+
+// Help Dialog
+$('#help').onclick = () => openModal(
+  icon('mail') + '<h2>玩法说明</h2><div class="rules">' +
+  '<p><strong>1. 自定义角色：</strong>点击头像或右上角角色按钮，可自由输入昵称、一键随机，并从 8 只原创萌宠里挑选搭档，选中的动物会坐进中央飞机的驾驶舱。</p>' +
+  '<p><strong>2. 彩虹捷径与撞机：</strong>落在第 6 格或第 14 格将直接滑翔飞跃至第 11 格或第 19 格；追上对手落入同一格会触发「撞机对决」，可选退格或用亲密互动抵消。</p>' +
+  '<p><strong>3. 模式特色骰点：</strong>不同模式有专属骰点玩法（如甜蜜版 1/3/6 点发糖与连飞、高燃实战版 1/2/6 点褪衣阶梯与主控权），点击侧栏规则胶囊可随时开关。</p>' +
+  '<p><strong>4. 随时自在游玩：</strong>卡片自带计时器、换一题与跳过按钮。18+ 模式仅限成年人自愿参与，一切进度仅保存在本地浏览器。</p></div>',
+  { primary: ['开始玩吧'] }
+)
+
+// Match Journal Dialog
+function showJournal() {
+  const wishBlock = state.wish ? '<div class="wish-highlight">🎁 <strong>终点心愿：</strong>' + safe(state.wish) + '</div>' : ''
+  const listHtml = state.log.length
+    ? '<div class="journal-list">' + state.log.slice().reverse().map(item =>
+        '<div class="journal-item"><div class="journal-meta">' +
+        '<span>第 ' + String(item.round).padStart(2, '0') + ' 回合</span>' +
+        '<strong>' + safe(item.name) + '</strong>' +
+        '<span class="journal-pill">' + safe(item.label) + '</span>' +
+        (item.encounter ? '<span class="journal-pill enc">💥 撞机回合</span>' : '') +
+        '</div><div class="journal-text">' + safe(item.text) + '</div></div>'
+      ).join('') + '</div>'
+    : '<p class="journal-empty">本局还没有完成的互动卡。<br>掷出骰子，记下你们的兑换券和心动瞬间吧～</p>'
+
+  openModal(
+    icon('heart') + '<h2>本局回忆 · ' + CFG.title + '</h2>' + wishBlock + listHtml,
+    {
+      primary: ['关闭'],
+      secondary: state.log.length ? [['复制本局回忆', () => copyJournal(), false]] : []
+    }
+  )
+}
+function copyJournal() {
+  const lines = ['【心动飞行棋 · ' + CFG.title + ' 本局回忆】']
+  if (state.wish) lines.push('🎁 终点心愿：' + state.wish)
+  lines.push('')
+  state.log.forEach((item, idx) => {
+    lines.push((idx + 1) + '. [第' + item.round + '回合 · ' + item.name + ' · ' + item.label + '] ' + item.text)
+  })
+  const text = lines.join('\n')
+  const btn = dialog.querySelector('.btn-row .secondary')
+  const mark = () => { if (btn) btn.textContent = '已复制 ✓' }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(mark).catch(() => fallbackCopy(text, mark))
+  } else fallbackCopy(text, mark)
+}
+function fallbackCopy(text, done) {
+  const ta = document.createElement('textarea')
+  ta.value = text; ta.style.cssText = 'position:fixed;opacity:0'
+  document.body.append(ta); ta.select()
+  try { document.execCommand('copy'); done() } catch {}
+  ta.remove()
+}
+logBtn.onclick = showJournal
+
+// Restart
+function restart() {
+  Object.assign(state, {
+    pos: [0,0], step: 0, win: false, die: 5, pending: null, log: [],
+    hearts: [0,0], layers: [4,4], heat: 36.5, streak: 0
+  })
+  recentTile = -1
+  busy = false
+  save()
+  render()
+}
+$('#reset').onclick = () => openModal(
+  icon('flag').replace('<svg ', '<svg style="background:#ff789b;border-radius:16px" ') +
+  '<h2>重新开始？</h2><p>本局进度、心动值与衣物阶梯将重置，保留双方昵称、萌宠与终点心愿。</p>',
+  { primary: ['重新开始', restart], secondary: [['继续游戏']] }
+)
+
+// Evaluate Mode-specific Dice Trigger Event
+function computeDiceEvent(die, p) {
+  if (!state.spiceRule) return { text: '', extraTurn: false }
+  const me = prefs.names[p]
+  const other = prefs.names[1 - p]
+  const canExtra = state.streak < 1
+
+  if (activeMode === 'play') {
+    if (die === 1) {
+      if (state.layers[p] > 0) {
+        state.layers[p]--
+        bumpHeat(6)
+        return { text: '👗 掷出 1 点 · 自脱触发：' + me + ' 慢慢褪去 1 件衣物（剩余 ' + state.layers[p] + ' 层）！', extraTurn: false }
+      }
+      bumpHeat(8)
+      return { text: '🔥 掷出 1 点 · 终极指令：' + me + ' 已全清衣物，听从 ' + other + ' 一个 20 秒贴身指令！', extraTurn: false }
+    }
+    if (die === 2) {
+      if (state.layers[p] > 0) {
+        state.layers[p]--
+        bumpHeat(7)
+        return { text: '💋 掷出 2 点 · 亲手解衣：由 ' + other + ' 亲手替 ' + me + ' 褪去 1 件衣物，并轻吻刚露出的肌肤 15 秒！', extraTurn: false }
+      }
+      bumpHeat(8)
+      return { text: '💋 掷出 2 点 · 自由亲吻：' + other + ' 任选 ' + me + ' 一处肌肤缓慢亲吻 15 秒！', extraTurn: false }
+    }
+    if (die === 6) {
+      let msg = '👑 掷出 6 点 · 王牌主控' + (canExtra ? ' + 连掷' : '') + '：'
+      if (state.layers[1 - p] > 0) {
+        state.layers[1 - p]--
+        msg += me + ' 指定 ' + other + ' 褪去 1 件衣物（对方剩余 ' + state.layers[1 - p] + ' 层）'
+      } else {
+        msg += me + ' 向 ' + other + ' 下达一个 20 秒自由指令'
+      }
+      if (canExtra) msg += '，完成后还能再掷一次！'
+      bumpHeat(9)
+      return { text: msg, extraTurn: canExtra }
+    }
+    return { text: '', extraTurn: false }
+  }
+
+  if (activeMode === 'day') {
+    if (die === 1) {
+      state.hearts[p]++
+      return { text: '🍬 掷出 1 点 · 夸夸税：看着 ' + other + ' 现编一句情话或夸 2 个优点，收下 +1 心动值！', extraTurn: false }
+    }
+    if (die === 3) {
+      state.hearts[p]++
+      return { text: '✌️ 掷出 3 点 · 默契猜拳：立刻来一局石头剪刀布，赢家指定对方做一个超可爱动作！', extraTurn: false }
+    }
+    if (die === 6 && canExtra) {
+      return { text: '🚀 掷出 6 点 · 顺风连飞：完成这张卡片后，' + me + ' 可以额外再掷一次骰子！', extraTurn: true }
+    }
+    return { text: '', extraTurn: false }
+  }
+
+  // night & after
+  if (die === 1) {
+    bumpHeat(5)
+    const prompt = activeMode === 'night'
+      ? '贴在 ' + other + ' 耳边轻声喊一声私密昵称，并在耳垂或脸颊落下一吻！'
+      : '贴在 ' + other + ' 耳边直白说出此刻最想被触碰的一个部位，再轻吻耳垂！'
+    return { text: '✨ 掷出 1 点 · 贴贴税：' + prompt, extraTurn: false }
+  }
+  if (die === 6 && canExtra) {
+    bumpHeat(6)
+    return { text: '👑 掷出 6 点 · 主导连掷：本轮可由 ' + me + ' 决定谁来主导，完成后再掷一次！', extraTurn: true }
+  }
+  return { text: '', extraTurn: false }
+}
+
+// Crash Duel Modal (Interactive Clash when landing on opponent's tile)
+function showCrashDuel(p, pos, diceRes, shortcutFrom) {
+  const other = 1 - p
+  const cr = CFG.crash
+  triggerEncounterVisual(pos)
+  openModal(
+    petAv(p) + '<h2>' + cr.title + '</h2>' +
+    '<p class="meta">' + cr.desc(name(p), name(other)) + '（第 ' + pos + ' 格）</p>' +
+    '<p>由 <strong>' + name(other) + '</strong> 做出选择：接受互动抵消退格，还是乖乖退回后方？</p>',
+    {
+      closable: false,
+      guardMs: 260,
+      primary: [cr.payLabel, () => {
+        if (activeMode === 'day') { state.hearts[0] += 2; state.hearts[1] += 2 }
+        else bumpHeat(cr.heatGain)
+        if (cr.stripOther && state.spiceRule && state.layers[other] > 0) state.layers[other]--
+        save()
+        render()
+        pick(ROUTE[pos], { encounter: true, diceEvent: diceRes.text, extraTurn: diceRes.extraTurn, shortcutFrom })
+      }],
+      secondary: [[cr.retreatLabel, async () => {
+        const steps = cr.retreatSteps
+        for (let i = 0; i < steps && state.pos[other] > 0; i++) {
+          state.pos[other]--
+          render(other)
+          tone(360 - i * 45, .11)
+          await delay(210)
+        }
+        save()
+        pick(ROUTE[pos], { encounter: true, diceEvent: diceRes.text, extraTurn: diceRes.extraTurn, shortcutFrom })
+      }]]
+    }
+  )
+}
+
+// Card Selection & Display (Zero repetitive consent lecturing inside cards!)
+function pick(type, meta = {}, keepOpen = false) {
+  let used = state.used[type]
+  if (used.length >= CFG.tasks[type].length) {
+    used = state.used[type] = used.length ? used.slice(-1) : []
+  }
+  const available = CFG.tasks[type].map((_, i) => i).filter(i => !used.includes(i))
+  const pool = available.length ? available : CFG.tasks[type].map((_, i) => i)
+  const index = pool[Math.floor(Math.random() * pool.length)]
+  used.push(index)
+  state.pending = {
+    type,
+    index,
+    encounter: Boolean(meta.encounter),
+    diceEvent: meta.diceEvent || '',
+    extraTurn: Boolean(meta.extraTurn),
+    shortcutFrom: meta.shortcutFrom || 0
+  }
+  save()
+  showCard(keepOpen)
+}
+
+function showCard(keepOpen = false) {
+  const { type, index, encounter, diceEvent, extraTurn, shortcutFrom } = state.pending
+  const text = CFG.tasks[type][index]
+  const p = player()
+  const sec = type === 4 ? 0 : extractDuration(text)
+
+  let ribbons = ''
+  if (shortcutFrom) {
+    ribbons += '<div class="event-box gold-box"><strong>🌈 彩虹航线直飞！</strong>从第 ' + shortcutFrom + ' 格顺风滑翔到了第 ' + state.pos[p] + ' 格！</div>'
+  }
+  if (diceEvent) {
+    ribbons += '<div class="event-box"><strong>🎲 骰点触发</strong>' + safe(diceEvent) + '</div>'
+  }
+  const eventStackHtml = ribbons ? '<div class="event-stack">' + ribbons + '</div>' : ''
+
+  const timerHtml = sec
+    ? '<div class="timer-box"><div class="timer-row"><div class="timer-display"><span>⏱</span><span class="timer-val">' + formatClock(sec) + '</span><small class="timer-state">推荐时长</small></div>' +
+      '<div class="timer-actions"><button type="button" class="timer-btn" data-timer="toggle">开始倒计时</button><button type="button" class="timer-btn ghost" data-timer="reset">重置</button></div></div>' +
+      '<div class="timer-track"><div class="timer-fill"></div></div></div>'
+    : ''
+
+  const bodyHtml = icon(ICONS[type]) +
+    '<h2 class="' + COLORS[type] + '" style="color:var(--c)">' + CFG.labels[type] + '</h2>' +
+    '<p class="meta">' + name(p) + ' · 掷出 ' + state.die + ' 点 · 第 ' + state.pos[p] + ' 格' + (encounter ? ' · 💥 撞机回合' : '') + '</p>' +
+    eventStackHtml +
+    '<p class="task">' + safe(text) + '</p>' +
+    timerHtml
+
+  if (type === 4) {
+    openModal(bodyHtml, {
+      closable: false,
+      keepOpen,
+      guardMs: 240,
+      primary: ['继续飞行', async () => {
+        const keepExtra = extraTurn
+        state.pending = null
+        save()
+        chord([523, 659, 784], 70, .18)
+        await move(LUCKY_STEPS[index])
+        if (!checkWin()) {
+          const pos = state.pos[p]
+          if (pos > 0 && pos === state.pos[1 - p]) {
+            triggerEncounterVisual(pos)
+            showTileTip('💕 幸运星落地正好和对方同格啦！')
+          }
+          finishTurn(keepExtra)
+        }
+      }]
+    })
+    return
+  }
+
+  const nextLabel = extraTurn ? '完成，再掷一次！' : '完成，换下一位'
+  openModal(bodyHtml, {
+    closable: false,
+    keepOpen,
+    guardMs: 240,
+    primary: [nextLabel, () => {
+      if (activeMode === 'day') state.hearts[p] += 2
+      else bumpHeat(4.5)
+      state.log.push({
+        round: roundNum(),
+        p,
+        name: prefs.names[p],
+        type,
+        label: CFG.labels[type],
+        text,
+        encounter: Boolean(encounter)
+      })
+      finishTurn(extraTurn)
+    }],
+    secondary: [
+      ['换一题', () => pick(type, { encounter, diceEvent, extraTurn, shortcutFrom }, true), false],
+      ['跳过', () => finishTurn(extraTurn)]
+    ]
+  })
+
+  if (sec) mountTimer(sec)
+}
+
+function finishTurn(extraTurn = false) {
+  state.pending = null
+  busy = false
+  if (extraTurn && state.streak < 1) {
+    state.streak++
+    showTileTip('🚀 6 点特权触发！' + prefs.names[player()] + ' 再掷一次！')
+  } else {
+    state.streak = 0
+    state.step++
+  }
+  save()
+  render()
+}
+
+// Win Celebration
+function launchConfetti() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const layer = document.createElement('div')
+  layer.className = 'confetti-layer'
+  const symbols = ['♥','✦','★','💗','✨']
+  const palette = ['#ff6689','#ffda55','#5bb4ff','#9564d8','#5ed4bf']
+  for (let i = 0; i < 28; i++) {
+    const el = document.createElement('span')
+    el.className = 'confetti-piece'
+    el.textContent = symbols[i % symbols.length]
+    el.style.left = (Math.random() * 96 + 2) + 'vw'
+    el.style.color = palette[i % palette.length]
+    el.style.fontSize = (14 + Math.random() * 14) + 'px'
+    el.style.setProperty('--dur', (1.9 + Math.random() * 1.4).toFixed(2) + 's')
+    el.style.setProperty('--delay', (Math.random() * 0.45).toFixed(2) + 's')
+    el.style.setProperty('--dx', ((Math.random() - 0.5) * 140).toFixed(0) + 'px')
+    el.style.setProperty('--rot', ((Math.random() > 0.5 ? 1 : -1) * (180 + Math.random() * 360)).toFixed(0) + 'deg')
+    layer.append(el)
+  }
+  document.body.append(layer)
+  setTimeout(() => layer.remove(), 3800)
+}
+
+function triggerEncounterVisual(tileIdx) {
+  const tile = tiles[tileIdx]
+  if (!tile) return
+  tile.classList.remove('encounter')
+  void tile.offsetWidth
+  tile.classList.add('encounter')
+  chord([659, 880, 1046], 70, .24)
+  setTimeout(() => tile.classList.remove('encounter'), 900)
+}
+
+function checkWin() {
+  const p = player()
+  if (state.pos[p] < FINISH) return false
+  state.win = true
+  state.pending = null
+  state.streak = 0
+  busy = false
+  save()
+  render()
+  chord([523, 659, 784, 1046], 125, .38, .08)
+  launchConfetti()
+
+  const summaryStat = activeMode === 'day'
+    ? '第 ' + roundNum() + ' 回合抵达 · 心动总值 ♥ ' + (state.hearts[0] + state.hearts[1])
+    : '第 ' + roundNum() + ' 回合抵达 · 最终热度 🔥 ' + state.heat.toFixed(1) + '°C'
+  const wishHtml = state.wish
+    ? '<div class="wish-highlight">🎁 <strong>兑现终点心愿：</strong>' + safe(state.wish) + '</div>'
+    : '<p>' + CFG.winText + '</p>'
+
+  openModal(
+    petAv(p) + '<h2>' + name(p) + ' 率先抵达！</h2>' +
+    '<p class="meta">' + summaryStat + ' · 完成 ' + state.log.length + ' 张卡</p>' + wishHtml,
+    {
+      primary: ['再来一局', restart],
+      secondary: state.log.length ? [['查看本局回忆', showJournal], ['查看棋盘']] : [['查看棋盘']]
+    }
+  )
+  return true
+}
+
+// Movement (Normal & Fast Shortcut Glide)
+const STEP_NOTES = [440, 494, 523, 587, 659, 740, 784]
+async function move(n, stepDelay = 225) {
+  busy = true
+  const p = player()
+  for (let i = 0; i < n && state.pos[p] < FINISH; i++) {
+    state.pos[p]++
+    recentTile = state.pos[p]
+    render(p)
+    tone(STEP_NOTES[i % STEP_NOTES.length], .13)
+    await delay(stepDelay)
+  }
+}
+
+// Main Roll Flow
+async function doRoll() {
+  if (busy) return
+  if (state.win) return restart()
+  busy = true
+  recentTile = -1
+  render()
+  diceSvg.classList.remove('settle')
+  diceSvg.classList.add('spin')
+
+  let prevFace = state.die
+  for (let i = 0; i < 8; i++) {
+    let face
+    do { face = Math.floor(Math.random() * 6) + 1 } while (face === prevFace)
+    prevFace = face
+    drawDie(face)
+    tone(320 + i * 38, .06, .055, 'triangle')
+    await delay(70)
+  }
+
+  diceSvg.classList.remove('spin')
+  state.die = Math.floor(Math.random() * 6) + 1
+  drawDie(state.die)
+  diceSvg.classList.add('settle')
+  tone(640, .12, .065)
+  await delay(250)
+
+  const p = player()
+  const diceRes = computeDiceEvent(state.die, p)
+  await move(state.die)
+
+  // Check Rainbow Shortcut (Tiles 6 -> 11, 14 -> 19)
+  let shortcutFrom = 0
+  if (SHORTCUTS[state.pos[p]]) {
+    shortcutFrom = state.pos[p]
+    const target = SHORTCUTS[shortcutFrom]
+    showTileTip('🌈 触发彩虹航线！直飞第 ' + target + ' 格！')
+    chord([523, 659, 784, 988], 55, .18)
+    await delay(240)
+    await move(target - shortcutFrom, 115)
+  }
+
+  if (checkWin()) return
+
+  const pos = state.pos[p]
+  const isCrash = state.spiceRule && pos > 0 && pos < FINISH && pos === state.pos[1 - p]
+  if (isCrash) {
+    showCrashDuel(p, pos, diceRes, shortcutFrom)
+  } else {
+    pick(ROUTE[pos], { encounter: false, diceEvent: diceRes.text, extraTurn: diceRes.extraTurn, shortcutFrom })
+  }
+}
+
+rollBtn.onclick = doRoll
+diceBtn.onclick = doRoll
+
+window.addEventListener('keydown', e => {
+  if (e.code === 'Space' && !e.repeat && !dialog.open && !busy && document.activeElement?.tagName !== 'BUTTON' && document.activeElement?.tagName !== 'INPUT') {
+    e.preventDefault()
+    doRoll()
+  }
+})
+
+// Seamless Mode Switcher (No page flash!) + One-time Entry Consent Gate
+let adultConfirmed = false
+try { adultConfirmed = sessionStorage.getItem('love-flight-adult-ok') === '1' } catch {}
+
+function showAdultGate(targetMode, onConfirm) {
+  const m = MODES[targetMode]
+  document.body.classList.add('gated')
+  openModal(
+    '<span class="badge">18+</span>' +
+    '<h2>心动飞行棋 · ' + m.title + '</h2>' +
+    '<p>本模式包含面向成年情侣的亲密互动内容。<br>请双方确认均已年满 18 周岁，并本着完全自愿、尊重彼此边界的原则参与；游戏中随时可换题或跳过。</p>' +
+    '<label class="gate"><input type="checkbox">玩家一（' + name(0) + '）· 我已年满 18 岁，自愿参与</label>' +
+    '<label class="gate"><input type="checkbox">玩家二（' + name(1) + '）· 我已年满 18 岁，自愿参与</label>',
+    {
+      closable: false,
+      primary: ['确认进入' + m.title, () => {
+        adultConfirmed = true
+        try { sessionStorage.setItem('love-flight-adult-ok', '1') } catch {}
+        document.body.classList.remove('gated')
+        onConfirm()
+      }],
+      secondary: [['返回甜蜜初遇', () => applyMode('day')]]
+    }
+  )
+  const okBtn = $('dialog .primary')
+  okBtn.disabled = true
+  dialog.querySelectorAll('.gate input').forEach(c => {
+    c.onchange = () => { okBtn.disabled = dialog.querySelectorAll('.gate input:checked').length !== 2 }
+  })
+}
+
+function applyMode(modeKey, updateUrl = true) {
+  if (!MODES[modeKey]) modeKey = 'day'
+  activeMode = modeKey
+  CFG = MODES[activeMode]
+  ROUTE = CFG.route
+  FINISH = ROUTE.length - 1
+  recentTile = -1
+  busy = false
+
+  document.body.classList.remove('mode-day','mode-night','mode-after','mode-play','night')
+  document.body.classList.add('mode-' + activeMode)
+  if (CFG.adult) document.body.classList.add('night')
+  const tc = document.querySelector('meta[name="theme-color"]')
+  if (tc) tc.content = CFG.adult ? '#151b43' : '#94d8ff'
+  document.title = '心动飞行棋 · ' + CFG.title
+
+  if (updateUrl) {
+    try {
+      const u = new URL(location.href)
+      u.searchParams.set('mode', activeMode)
+      history.replaceState(null, '', u.href)
+    } catch {}
+  }
+
+  state = loadModeState(activeMode)
+  buildBoard()
+
+  if (CFG.adult && !adultConfirmed) {
+    render()
+    showAdultGate(activeMode, () => {
+      render()
+      if (state.pending) showCard()
+    })
+  } else {
+    document.body.classList.remove('gated')
+    render()
+    if (state.pending) showCard()
+  }
+}
+
+// Redesigned Mode Selector Hub
+modeTrigger.onclick = () => {
+  const cards = MODE_ORDER.map(key => {
+    const m = MODES[key]
+    const selected = key === activeMode
+    const bars = Array.from({ length: 4 }, (_, idx) => '<span class="heat-dot' + (idx < m.heatLevel ? ' on' : '') + '" style="--mc-bar:' + m.barColor + '"></span>').join('')
+    const tags = m.tags.map(t => '<span class="mc-tag">' + t + '</span>').join('')
+    const status = selected ? '当前模式' : getModeProgressText(key)
+    return '<button type="button" class="mode-card" data-mode="' + key + '"' + (selected ? ' aria-current="true"' : '') + '>' +
+      '<div class="mc-top">' +
+        '<span class="mode-card-icon" aria-hidden="true" style="--mode-bg:' + m.iconBg + ';--mode-fg:' + m.iconFg + '">' + m.symbol + '</span>' +
+        '<div class="mc-head"><div class="mode-card-title">' + m.title + (m.adult ? ' <span class="mode-card-age">18+</span>' : '') + '</div>' +
+        '<div class="mc-heat">' + bars + '<span>' + m.tier + '</span></div></div>' +
+        '<span class="mc-status">' + status + '</span>' +
+      '</div>' +
+      '<div class="mode-card-desc">' + m.desc + '</div>' +
+      '<div class="mc-tags">' + tags + '</div>' +
+    '</button>'
+  }).join('')
+
+  openModal(
+    '<section class="mode-sheet" aria-labelledby="mode-title">' +
+    '<div class="mode-sheet-head"><div><h2 id="mode-title">选择氛围模式</h2><p>四档循序升温 · 进度各自保存 · 萌宠昵称跨模式同步</p></div>' +
+    '<button class="mode-close" type="button" aria-label="关闭模式选择">×</button></div>' +
+    '<div class="mode-grid">' + cards + '</div>' +
+    '<div class="mode-sheet-foot"><p>18+ 模式仅首次入场确认成年与自愿原则。</p>' +
+    '<button type="button" class="sheet-action" id="hubRoster">🎭 自定义昵称与萌宠</button></div></section>',
+    { closable: true }
+  )
+
+  const close = $('.mode-close')
+  dialog.setAttribute('aria-labelledby', 'mode-title')
+  dialog.addEventListener('close', () => {
+    dialog.removeAttribute('aria-labelledby')
+  }, { once: true })
+  close.onclick = () => dialog.close()
+  close.focus()
+  $('#hubRoster').onclick = () => openRoster(0)
+  dialog.querySelectorAll('.mode-card').forEach(btn => {
+    btn.onclick = () => {
+      const target = btn.dataset.mode
+      dialog.close()
+      if (target !== activeMode) applyMode(target)
+    }
+  })
+}
+
+applyMode(activeMode, false)
+})()
+</script>
+</body>
+</html>
