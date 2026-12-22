@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>心动飞行棋 · 双人小游戏</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#384767;background:linear-gradient(#94d8ff,#caeeff 70%,#e6f7ff);min-height:100svh;font-family:"PingFang SC","Microsoft YaHei",sans-serif;font-weight:700;display:grid;place-items:center;position:relative}
+button,input{color:inherit;font:inherit}button{cursor:pointer;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:.15s}button:enabled:hover{filter:brightness(1.035);transform:translateY(-2px)}button:enabled:active{transform:translateY(2px)}button:disabled{cursor:default}svg{overflow:visible;display:block}button svg{width:22px;height:22px}
+#sky{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none}
+main{position:relative;width:min(1100px,94vw,138vh);padding:32px 0 46px;container-type:inline-size}
+header{position:relative;display:flex;align-items:center;justify-content:center;margin-bottom:3.2cqw}
+h1{margin:0;font-size:5cqw;letter-spacing:.035em;color:#39518a;font-weight:1000;-webkit-text-stroke:.17cqw currentColor;line-height:1.3;position:relative;filter:drop-shadow(0 .4cqw #71b6de);transform:rotate(-3deg)}
+h1:before{content:attr(data-title);position:absolute;inset:0;-webkit-text-stroke:1.25cqw white;z-index:-1}
+h1 span{color:#ff6689}h1 svg{position:absolute;width:5.3cqw;right:-5.4cqw;top:-.4cqw;transform:rotate(14deg)}h1 .star{width:3.8cqw;left:-4.8cqw;top:.5cqw}
+nav{position:absolute;right:0;display:flex;gap:12px}nav button,#reset{background:#ffffffed;color:#486692;border-radius:25px;height:43px;padding:0 16px;box-shadow:0 4px #80c1e7;font-size:15px}#sound,#reset{width:43px;padding:0}
+.layout{display:grid;grid-template-columns:69% 29%;gap:2%}
+.board,aside,dialog{background:#fff;border-radius:3cqw;box-shadow:0 .62cqw #96cce9,0 1.3cqw 2.7cqw #518bb533,inset 0 -3px #e4f4ff}
+.board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(6,1fr);gap:.6cqw;padding:1.38cqw;aspect-ratio:8/6;position:relative;align-self:center}
+.scene{position:relative;grid-area:2/2/6/8;background:#abe3ff;border-radius:1.7cqw;overflow:hidden;box-shadow:inset 0 3px 5px #529fcc45}
+.scene>svg{height:100%;width:100%}
+.legend{position:absolute;bottom:4.2%;left:5%;width:90%;display:flex;align-items:center;justify-content:space-evenly;border-radius:30px;padding:.68cqw 0;background:#fffffff2;box-shadow:0 .3cqw #a1cde677;font-size:1.22cqw}
+.legend span{display:flex;align-items:center;gap:.36cqw}.legend svg{width:2.1cqw;height:2.1cqw}
+.pink{--a:#ffe0e9;--b:#ffb5c9;--c:#ed658a}.blue{--a:#d7efff;--b:#a3d5ff;--c:#478fee}.gold{--a:#fff1b9;--b:#ffd77e;--c:#df953e}.purple{--a:#ede3ff;--b:#d0b7fc;--c:#9564d8}.mint{--a:#ccf6e9;--b:#8bdfcd;--c:#349c90}
+.tile{background:linear-gradient(#ffffff35,transparent),var(--a);border-radius:1.48cqw;position:relative;box-shadow:inset 0 -.42cqw var(--b),inset 0 0 0 .16cqw var(--b);display:grid;place-items:center;font-size:1.7cqw;font-weight:1000;color:var(--c)}
+.tile>svg{width:54%;height:54%;margin-top:6%}.tile small{position:absolute;top:6%;left:11%;font:bold 1.18cqw Arial}
+.tile.start,.tile.end{color:white;text-shadow:0 2px #0002;display:flex;flex-direction:column;gap:.12cqw;font-size:1.38cqw;padding-bottom:.4cqw}
+.start{--a:#5bb4ff;--b:#428edb}.end{--a:#ff85a1;--b:#ee6184}.tile.end svg{width:45%;height:45%;margin:0}
+.pawn{position:absolute;z-index:2;width:59%;top:14%;filter:drop-shadow(0 3px 2px #4b56864a);animation:land .3s ease-out}.pawn svg{width:100%}.pair0{left:-3%;top:5%;transform:rotate(-12deg)}.pair1{right:-4%;top:19%;transform:rotate(10deg)}
+@keyframes land{from{translate:0 -18%}to{translate:0}}
+aside{padding:2cqw;display:flex;flex-direction:column;align-items:stretch;justify-content:space-between}
+.top,.row{display:flex;justify-content:space-between;align-items:center}.top{font-size:1.75cqw;padding:0 .25cqw}.top b{color:#ff6689;font-size:2.18cqw;font-family:Arial}
+#reset{background:#edf6ff;box-shadow:none;height:3.25cqw;width:3.25cqw}#reset svg{width:58%}
+.players{display:grid;gap:1.22cqw}.player{display:flex;gap:1.1cqw;padding:1.08cqw;align-items:center;border-radius:1.65cqw;border:.22cqw solid transparent;background:color-mix(in srgb,var(--a) 53%,white);text-align:left}
+.active{border-color:var(--c);box-shadow:0 .28cqw var(--b)}.player>svg{width:5.2cqw;height:5.2cqw}.details{flex:1;min-width:0}.row{font-size:1.52cqw}.row strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tag{background:var(--c);color:white;padding:.2cqw .68cqw;border-radius:30px;font-size:1.04cqw;white-space:nowrap}.meter{display:flex;align-items:center;gap:.75cqw;margin-top:.6cqw;font:bold 1.24cqw Arial;color:#697993}.track{height:.7cqw;background:white;border-radius:20px;flex:1}.track div{background:var(--c);height:100%;border-radius:20px}
+.bottom{border-top:2px dashed #dfe9f5;padding-top:1.6cqw;display:flex;flex-direction:column;align-items:center;gap:1.55cqw}
+#turn{font-size:1.55cqw}#turn b{color:var(--c)}#dice{width:8.3cqw;height:8.3cqw;filter:drop-shadow(0 .6cqw .4cqw #34466822)}
+.spin{animation:roll .26s linear infinite}@keyframes roll{50%{transform:translateY(-11%) rotate(180deg)}100%{transform:rotate(360deg)}}
+.primary{width:100%;color:white;background:linear-gradient(#ff8da6,#ff638d);box-shadow:0 .45cqw #df4873,0 .8cqw 1.2cqw #ee759437,inset 0 2px #ffaabe;border-radius:1.8cqw;min-height:5.54cqw;font-size:1.97cqw;font-weight:900;letter-spacing:.07em;text-shadow:0 2px #df487388;margin-bottom:.5cqw}.primary svg{width:2.65cqw;height:2.65cqw}
+dialog{border:none;width:min(390px,90vw);padding:30px;color:#384767;text-align:center;border-radius:30px}dialog::backdrop{background:#23457560;backdrop-filter:blur(5px)}dialog h2{margin:10px 0}dialog p{line-height:1.75;font-weight:500}dialog>svg{width:72px;margin:auto}dialog .primary{min-height:50px;font-size:18px;border-radius:16px;margin:10px 0;box-shadow:0 4px #df4873}dialog .secondary{margin-top:10px;color:#7283a3;padding:8px}dialog input{padding:12px;border-radius:12px;border:2px solid #cbe2f5;width:100%;margin-bottom:12px}dialog .task{font-weight:bold;font-size:19px}.rules{text-align:left;font-size:15px}
+@media(max-width:760px) and (orientation:portrait), (max-width:620px){
+main{width:min(95vw,570px);padding:24px 0}header{justify-content:flex-start;padding-left:8cqw;margin-bottom:5cqw}h1{font-size:7.4cqw}h1 svg{width:7cqw;right:-7cqw}h1 .star{width:5cqw;left:-6cqw}nav{gap:7px}nav button,#sound{font-size:12px;height:34px;padding:0 10px;gap:4px}#sound{width:34px;padding:0}nav svg,nav button svg{width:17px}
+.layout{display:flex;flex-direction:column;gap:4cqw}.board{width:100%;padding:1.7cqw;gap:.8cqw;border-radius:4cqw}.tile{border-radius:2.3cqw}.tile small{font-size:2cqw}.tile.start,.tile.end{font-size:2cqw}.legend{font-size:2.25cqw;padding:1.3cqw 0;left:3%;width:94%}.legend svg{width:3.6cqw;height:3.6cqw}.scene{border-radius:2.8cqw}
+aside{padding:4cqw;gap:3.5cqw;border-radius:5cqw}.top{font-size:4cqw}.top b{font-size:5cqw}#reset{width:8cqw;height:8cqw}.players{grid-template-columns:1fr 1fr;gap:2cqw}.player{gap:1.5cqw;padding:2cqw 1.4cqw;border-width:2px;border-radius:3.2cqw}.player>svg{width:10cqw;height:10cqw}.row{font-size:3.35cqw}.tag{font-size:2.35cqw;padding:.4cqw 1.1cqw}.meter{font-size:2.9cqw;margin-top:1.6cqw;gap:1.3cqw}.track{height:1.5cqw}
+.bottom{display:grid;grid-template-columns:18cqw 1fr;gap:1cqw 4cqw;padding-top:3cqw}#turn{font-size:3.5cqw;text-align:center}#dice{grid-area:1/1/3/2;width:18cqw;height:18cqw}.primary{font-size:4.6cqw;min-height:12cqw;border-radius:4cqw;box-shadow:0 1cqw #df4873}.primary svg{width:6cqw;height:6cqw}}
+
+.tile.start{justify-content:flex-end;padding-bottom:6%;font-size:1.24cqw}
+.tile.start .pawn{width:53%;top:6%}
+.tile.start .pair1{right:0;top:11%}
+.tile.start .pair0{left:0}
+.tile.end{justify-content:center}
+.tile.end svg{height:auto}
+.tile.end:has(.pawn)>svg,.tile.end:has(.pawn)>span{visibility:hidden}
+@media(max-width:760px) and (orientation:portrait),(max-width:620px){
+.tile.start{font-size:2.15cqw}
+#sky{display:none}
+body{background:radial-gradient(ellipse 24vw 9vw at 0 12%,#ffffff98 98%,transparent),radial-gradient(ellipse 18vw 11vw at 100% 5%,#ffffffa6 98%,transparent),radial-gradient(ellipse 40vw 24vw at 5% 100%,white 98%,transparent),radial-gradient(ellipse 50vw 28vw at 99% 98%,white 98%,transparent),linear-gradient(#94d8ff,#e6f7ff)}
+}
+
+#mode{position:absolute;left:0;border:1px solid #fff9;border-radius:32px;color:#495887;background:#ffffffcf;padding:10px 16px;font-size:15px;box-shadow:0 4px #80c1e7}
+.night{color:#fbf5ff;background:radial-gradient(ellipse at 46% 95%,#854477 0,transparent 62%),linear-gradient(135deg,#151b43,#413474 58%,#181b47)}
+.night:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#fff 1px,transparent 1.6px),radial-gradient(#ffd3ef 1.1px,transparent 1.8px);background-size:109px 127px,163px 137px;background-position:5px 56px,22px 13px;opacity:.6}
+.night #sky{opacity:.17}
+.night .board,.night aside,.night dialog{background:#29274f;box-shadow:0 6px #181739,0 14px 28px #10092655,inset 0 0 0 2px #bcb2ff55}
+.night dialog{color:#fff7ff;background:linear-gradient(150deg,#42366c,#252046);padding:28px}
+.night dialog::backdrop{background:#100e2db3;backdrop-filter:blur(9px)}
+.night .legend{color:#3b3268}.night .player{background:#44436c}.night .player.active{background:color-mix(in srgb,var(--c) 20%,#332a52);box-shadow:none}
+.night .meter,.night dialog .secondary{color:#ded3f6}.night .track{background:#282743}.night .bottom{border-color:#ffffff30}
+.night h1{filter:drop-shadow(0 4px 12px #ea85ff70);color:#5d438e}.night h1 span{color:#ff5889}
+.night nav button,.night #reset,.night #mode{background:#484171;color:white;box-shadow:0 3px #211e48}
+.night .scene{background:#382e69}.night .scene>svg>rect{fill:url(#twilight)}
+.night .scene>svg>g:first-of-type{opacity:.24}
+.night .scene>svg>g[fill="#fff"]{opacity:.35}
+.night .scene>svg>path[fill="#d6f2ff"]{fill:#9488d6}
+.night .legend{box-shadow:0 3px #44367a55}
+.night dialog input{color:#332a52}
+.night dialog h2[class]{color:#ffb2d2!important}
+.gate{font-size:14px;text-align:left;display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #cfaff43d;border-radius:12px;background:#ffffff0a;margin:9px 0;cursor:pointer}
+.gate input{margin:0;width:20px;height:20px;accent-color:#ef5889}
+dialog .primary:disabled{opacity:.45}
+.badge{font:bold 18px Arial;display:inline-grid;place-items:center;color:#ffd8e8;border:2px solid #ff98bd;border-radius:50%;width:52px;height:52px}
+@media(max-width:760px) and (orientation:portrait),(max-width:620px){
+header{flex-wrap:wrap;justify-content:space-between;padding:0;row-gap:5cqw}
+h1{margin:0 30%;white-space:nowrap;text-align:center;order:-1;width:40%}
+nav,#mode{position:static}#mode{font-size:13px;padding:6px 12px;height:34px}
+}
+.after #mode,.after #roll{background:#9c3d83;color:white}.after dialog{max-height:85dvh;overflow:auto}
+dialog:has(.mode-sheet){box-sizing:border-box;width:min(560px,calc(100% - 32px));max-height:calc(100dvh - 32px);padding:24px;overflow:auto;text-align:left;color:#211a35;background:#faf8ff;border:1px solid #e4dcf2;border-radius:24px;box-shadow:0 18px 65px #1c123d50;overscroll-behavior:contain}
+.mode-sheet{display:grid;gap:16px}
+.mode-sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+dialog .mode-sheet h2{font-size:23px;line-height:1.25;margin:0 0 5px;letter-spacing:0}
+dialog .mode-sheet p{margin:0;line-height:1.45;font-size:13px;color:#59516a}
+.mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+dialog .mode-card,dialog .mode-close{margin:0;width:auto;min-height:44px;font-family:inherit;box-shadow:none}
+dialog .mode-card{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px;text-align:left;border:1px solid #dfd8ef;border-radius:15px;background:#fff;color:#211a35;cursor:pointer}
+dialog .mode-card:hover{border-color:#9274cd;background:#fcfaff}
+dialog .mode-card:focus-visible,dialog .mode-close:focus-visible{outline:2px solid #8057cd;outline-offset:2px}
+dialog .mode-card[aria-current=true]{border-color:#8057cd;background:#f3ecff}
+.mode-card-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:var(--mode-bg);color:var(--mode-fg);font-size:19px}
+.mode-card-copy{min-width:0;display:grid;gap:4px}
+.mode-card-title{display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:15px;font-weight:750;line-height:1.25}
+.mode-card-desc{font-size:12px;font-weight:500;color:#59516a;line-height:1.45}
+.mode-card-age{background:#f0e8ff;color:#563788;border-radius:5px;font-size:10px;line-height:1.5;padding:0 4px}
+.mode-card-end{color:#593b83;font-size:12px;white-space:nowrap}
+dialog .mode-close{display:grid;place-items:center;flex:0 0 44px;height:44px;border-radius:12px;border:0;background:#eee8f7;color:#443957;padding:0;font-size:22px;cursor:pointer}
+dialog .mode-sheet .mode-foot{border-top:1px solid #e7e0f1;padding-top:12px}
+@media(max-width:520px){dialog:has(.mode-sheet){width:100%;max-width:none;margin:auto 0 0;border-radius:25px 25px 0 0;padding:17px 16px max(18px,env(safe-area-inset-bottom));max-height:min(90dvh,640px)}.mode-grid{grid-template-columns:minmax(0,1fr);gap:8px}dialog .mode-card{min-height:60px;padding:9px 11px}.mode-sheet{gap:12px}#mode{min-height:44px;height:auto}}
+</style>
+<body>
+<script>const mode=new URLSearchParams(location.search).get("mode");const play=mode==="play",after=play||mode==="after",night=after||mode==="night";document.body.classList.toggle("night",night);document.body.classList.toggle("after",after)</script>
+<svg width="0" height="0" style="position:absolute"><defs>
+<g id="heart" stroke-linejoin="round"><path d="M32 56Q-5 33 8 15Q19 2 32 16Q46 2 57 16Q69 34 32 56Z" fill="#ff7796" stroke="#b84565" stroke-width="3.5"/><path d="M13 31Q31 53 56 24Q56 37 32 53Z" fill="#fa567f"/><path d="M13 24Q14 16 22 16" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/></g>
+<g id="star" stroke-linejoin="round"><path d="M28 8Q32 0 36 8L43 21L57 23Q65 24 59 31L49 41L51 55Q52 62 44 58L32 51L19 58Q12 62 13 54L15 41L5 30Q0 23 8 22L22 20Z" fill="#ffda55" stroke="#ce8338" stroke-width="3.5"/><path d="M31 14L26 25L16 27" stroke="#fff8cc" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+<g id="mail" stroke="#4375b9" stroke-width="3.6" stroke-linejoin="round"><rect x="5" y="13" width="54" height="39" rx="7" fill="#fff"/><path d="M8 48L32 29L56 48M6 17L32 36L58 17" fill="#b3deff"/><use href="#heart" transform="translate(16 17) scale(.5)"/></g>
+<g id="bolt"><path d="M34 6H51L37 26H53L23 59L27 37H11L26 6Z" fill="#b68bff" stroke="#7548b4" stroke-width="4" stroke-linejoin="round"/><path d="M31 13L22 30" fill="none" stroke="white" stroke-linecap="round" stroke-width="4"/></g>
+<g id="gift" stroke="#278e87" stroke-width="3.5" stroke-linejoin="round"><path d="M32 21C-1 20 19 -9 32 21C46 -9 64 20 32 21" fill="#79e3cc"/><rect x="10" y="24" width="44" height="32" rx="5" fill="white"/><rect x="6" y="20" width="52" height="13" rx="4" fill="#91ecda"/><path d="M27 20H37V56H27Z" fill="#5ed4bf"/></g>
+<g id="flag" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M12 58V7Q24 2 33 9T55 9V36Q44 42 33 36T12 35" fill="none"/><path d="M14 8h12v13H14M26 21h13v14H26M39 11h14v13H39" fill="white" stroke="none"/></g>
+<g id="cloud" fill="white"><path d="M20 61C-6 61 -3 31 21 33C20 12 44 6 55 20C69 -13 115 1 111 35C134 28 143 61 119 61Z"/></g>
+<g id="shine" fill="#fff"><path d="M0 -15Q2 -2 12 0Q2 2 0 15Q-2 2 -12 0Q-2 -2 0 -15"/></g>
+<g id="face" fill="#563836"><ellipse cx="-17" cy="0" rx="3.3" ry="4.6"/><ellipse cx="17" cy="0" rx="3.3" ry="4.6"/><g fill="#ff9d9e"><ellipse cx="-26" cy="8" rx="7" ry="4"/><ellipse cx="26" cy="8" rx="7" ry="4"/></g><path d="M-6 7Q-4 13 0 8Q4 13 6 7" stroke="#563836" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
+<g id="bunny">
+<path d="M-28 -24C-55 -85 -17 -92 -9 -34L8 -34C15 -95 53 -81 28 -24C54 9 35 28 0 28S-53 10 -28 -24Z" stroke="#67444a" stroke-width="3.5" fill="#fffdfa"/>
+<path d="M-23 -31Q-36 -66 -28 -64Q-21 -62 -16 -33M16 -33Q23 -67 29 -63Q34 -59 23 -31" fill="#ffb1bf"/>
+<use href="#face"/><g transform="translate(29 -22) rotate(28)" stroke="#ac465e" stroke-width="2.5" fill="#ff7895"><path d="M0 0Q-19 -18 -16 0Q-19 18 0 0Q18 18 15 0Q18 -18 0 0Z"/><circle r="5"/></g></g>
+<g id="bear" stroke="#634132" stroke-width="3.5" fill="#df9a63">
+<circle cx="-30" cy="-28" r="14"/><circle cx="30" cy="-28" r="14"/><g stroke="none" fill="#a95f42"><circle cx="-30" cy="-28" r="8"/><circle cx="30" cy="-28" r="8"/></g><path d="M-41 0C-41 -48 41 -48 41 0C41 40 -41 40 -41 0Z"/><g stroke="none"><ellipse cy="8" rx="13" ry="11" fill="#fff2d9"/><use href="#face"/><ellipse cy="3" rx="5" ry="3.5" fill="#58352c"/></g></g>
+<g id="av0"><circle cx="32" cy="32" r="31" fill="#ff94b0" stroke="white" stroke-width="3"/><use href="#bunny" transform="translate(32 44) scale(.56)"/></g>
+<g id="av1"><circle cx="32" cy="32" r="31" fill="#81baff" stroke="white" stroke-width="3"/><use href="#bear" transform="translate(32 36) scale(.59)"/></g>
+<linearGradient id="skyblue" x2="0" y2="1"><stop stop-color="#91d5ff"/><stop offset="1" stop-color="#e7faff"/></linearGradient>
+<linearGradient id="twilight" x2="0" y2="1"><stop stop-color="#302361"/><stop offset=".55" stop-color="#8766b2"/><stop offset="1" stop-color="#f697af"/></linearGradient><linearGradient id="red" x2="0" y2="1"><stop stop-color="#ff9b9b"/><stop offset=".6" stop-color="#ff6978"/><stop offset="1" stop-color="#ef475f"/></linearGradient>
+</defs></svg>
+<svg id="sky" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1440 900">
+<g opacity=".76"><use href="#cloud" transform="translate(-64 100) scale(2.2)"/><use href="#cloud" transform="translate(1230 203) scale(2.3)"/><use href="#cloud" transform="translate(952 46) scale(.96)"/><use href="#cloud" transform="translate(130 410)"/><use href="#cloud" transform="translate(1166 505) scale(1.8)"/></g>
+<g fill="none" stroke="white" stroke-width="3" stroke-dasharray="9 10" stroke-linecap="round"><path d="M-10 415Q142 382 111 311C92 274 34 303 70 341S229 306 311 103"/><path d="M1312 725Q1444 640 1384 556T1442 400"/></g>
+<g transform="translate(280 99) rotate(-22)" stroke="#508dcc" stroke-width="3" stroke-linejoin="round"><path d="M-14 -22L73 -11L2 30L8 4Z" fill="#fff"/><path d="M8 4L73 -11L20 12L2 30Z" fill="#91c8ff"/><path d="M20 12L73 -11L42 39Z" fill="white"/></g>
+<g opacity=".75"><use href="#cloud" transform="translate(-160 555) scale(4.6)"/><use href="#cloud" transform="translate(1030 607) scale(4.7)"/></g>
+<use href="#cloud" transform="translate(-330 660) scale(5.2)"/><use href="#cloud" transform="translate(155 772) scale(4)"/><use href="#cloud" transform="translate(566 809) scale(4.5)"/><use href="#cloud" transform="translate(896 718) scale(5.5)"/>
+<use href="#shine" x="420" y="128"/><use href="#shine" x="1105" y="156"/><use href="#shine" x="96" y="460"/><use href="#shine" x="1325" y="376"/><use href="#shine" x="1260" y="114"/><use href="#shine" x="490" y="60"/>
+</svg>
+<main>
+<header><h1 data-title="心动飞行棋"><span>心动</span>飞行棋<svg class="star" viewBox="0 0 64 64"><use href="#star"/></svg><svg viewBox="0 0 64 64"><use href="#heart"/></svg></h1>
+<button id="mode"></button><nav><button id="sound"></button><button id="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 5 2.2q-2 1-2 3M12 16v2"/></svg>玩法</button></nav></header>
+<div class="layout">
+<section class="board" aria-label="飞行棋盘">
+<div class="scene">
+<svg viewBox="0 0 540 355" preserveAspectRatio="xMidYMid slice">
+<rect width="540" height="355" fill="url(#skyblue)"/>
+<g opacity=".83"><use href="#cloud" transform="translate(-41 55) scale(1.3)"/><use href="#cloud" transform="translate(375 18) scale(.85)"/><use href="#cloud" transform="translate(455 98) scale(1.2)"/></g>
+<path d="M-15 239C65 266 145 162 81 155S70 244 190 191" stroke="white" stroke-dasharray="7 8" stroke-width="4" stroke-linecap="round" fill="none"/>
+<g fill="#fff"><use href="#cloud" transform="translate(-60 212) scale(2.2)"/><use href="#cloud" transform="translate(323 192) scale(2.8)"/><use href="#cloud" transform="translate(99 238) scale(2.2)"/><path d="M0 301H540V355H0Z"/></g>
+<path d="M0 259Q43 221 90 260Q123 248 149 279Q204 264 241 290Q296 237 363 282Q412 232 449 253Q474 210 540 221V355H0Z" fill="#d6f2ff"/>
+<use href="#shine" x="135" y="71"/><use href="#shine" x="451" y="155"/><use href="#shine" x="99" y="209"/><use href="#shine" x="350" y="45"/>
+<use href="#star" transform="translate(405 87) rotate(15) scale(.53)"/><use href="#star" transform="translate(126 226) rotate(-17) scale(.46)"/>
+<use href="#heart" transform="translate(83 51) rotate(-14) scale(.58)"/><use href="#heart" transform="translate(471 178) rotate(16) scale(.43)"/>
+<g transform="rotate(-8 270 170)" stroke="#693c42" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M180 171Q199 129 216 144H355Q387 145 383 190Z" fill="#773e52"/>
+<path d="M220 154L162 121L169 139L148 144Q164 156 212 162" fill="#ff849d"/>
+<g stroke="none"><use href="#bunny" transform="translate(220 117) rotate(-6)"/><use href="#bear" transform="translate(306 116) rotate(6)"/></g>
+<path d="M266 96Q305 73 343 103" fill="none" stroke-width="9"/><g transform="rotate(7 306 90)" fill="#75c4eb"><rect x="273" y="77" rx="10" width="29" height="20"/><rect x="312" y="77" rx="10" width="29" height="20"/><path d="M280 88l6 -6M319 88l6 -6" stroke="white" stroke-width="3"/></g>
+<path d="M219 141Q220 163 258 157L267 144L240 137Z" fill="#fffdfa"/><path d="M306 144L321 159L344 149L338 135" fill="#5ba6fc"/>
+<circle cx="315" cy="234" r="18" fill="#545370"/><circle cx="315" cy="234" r="7" fill="#fff8ce"/>
+<path d="M135 170L120 118Q118 105 139 110Q148 110 155 122L175 151H357Q402 158 381 202Q366 235 279 227Q179 214 135 170Z" fill="url(#red)"/>
+<path d="M152 178Q242 205 363 184L360 197Q266 218 171 193Z" fill="#ffefc0" stroke="none"/>
+<path d="M354 151Q336 180 350 220L374 213Q360 174 378 157Z" fill="#ffdb71"/>
+<path d="M163 160L111 157Q92 165 108 173L158 178Z" fill="#ff8893"/>
+<path d="M225 192L310 196Q326 204 304 214L198 243Q166 247 170 230Z" fill="url(#red)"/>
+<path d="M182 231L229 201L279 203" stroke="#ffc8bf" stroke-width="6" fill="none"/>
+<g transform="translate(391 184) rotate(-13)"><ellipse rx="10" ry="57" fill="#fffce7"/><circle r="14" fill="#ffcb59"/></g>
+<ellipse cx="202" cy="151" rx="13" ry="10" fill="#fffdfa"/><ellipse cx="293" cy="151" rx="13" ry="10" fill="#e6a169"/>
+<path d="M311 162q14 -2 22 0" stroke="#ffd2cc" stroke-width="6"/>
+</g>
+<use href="#heart" transform="translate(245 32) rotate(10) scale(.65)"/>
+</svg>
+<div class="legend"></div></div></section>
+<aside><div class="top"><div>第 <b id="round">01</b> 回合</div><button id="reset" title="重新开始" aria-label="重新开始"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button></div>
+<div class="players"></div>
+<div class="bottom"><div id="turn" aria-live="polite"></div><svg id="dice" viewBox="0 0 100 100"></svg><button class="primary" id="roll"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4"><g transform="rotate(-16 16 16)"><rect x="4" y="4" width="24" height="24" rx="6"/><path d="M10 10h.1M16 16h.1M22 22h.1M10 22h.1M22 10h.1" stroke-width="4" stroke-linecap="round"/></g></svg><span>掷骰子</span></button></div></aside>
+</div></main><dialog></dialog>
+<script>
+const $=s=>document.querySelector(s), board=$('.board'), dialog=$('dialog'), roll=$('#roll'),dice=$('#dice')
+const icons=['heart','mail','bolt','gift','star'],colors=['pink','blue','purple','mint','gold'],labels=play?['前戏','体位','手与嘴','收尾','幸运星']:after?['私密邀请','性爱真心话','默契与边界','事后照顾','幸运星']:night?['亲密时刻','私密问答','心跳挑战','约会彩蛋','幸运星']:['甜蜜互动','真心话','默契挑战','小惊喜','幸运星']
+const dayTasks=[
+['用三个具体的细节，夸夸今天的对方。','一起用手比出一颗心，拍张纪念照。','给对方取一个只在今天使用的可爱称呼。','看着对方的眼睛，认真说一句最近想说的谢谢。','用你们最特别的方式，互相打一次招呼。','给对方哼一段能代表你现在心情的歌。','如果对方愿意，给彼此一个十秒钟的拥抱。','分享一张你最喜欢的合照，说说当时的心情。'],
+['第一次见面时，对方哪个小动作让你记到了现在？','最近哪一刻，你觉得被对方好好照顾了？','如果明天可以一起飞去任何地方，你会选哪里？','如果能重温你们相处过的一天，你会选哪一天？','你有什么小习惯，是认识对方以后才有的？','心情低落的时候，你最希望对方怎样陪你？','有什么事你一直想和对方一起尝试？','最近一次偷偷觉得对方很可爱，是什么时候？'],
+['数到三，同时说出你们最想一起吃的夜宵。','背对背，各自用手比一个数字。三次之内能一样吗？','各自写下对方最常说的一句话，再交换看看。','一个人用动作演出一种动物，另一个人来猜。','数到三，同时做出你们拍照时最常用的姿势。','互相猜猜对方此刻最想听的一首歌。','一起从一数到十，轮流说数字，不能提前商量谁先说。','一起闭眼默数十秒，看看能不能同时睁开。'],
+['送给对方一张「下次电影你来选」的兑换券。','从手机里挑一张有故事的照片，讲给对方听。','为对方安排一次预算十元的小约会。','在对方手心画一个图案，让对方猜猜是什么。','请对方点一首歌，一起听完第一段。','给未来的你们留一条十秒钟的语音。','为下一次约会选一个只有你们懂的暗号。','给对方画一张三十秒速写，不许擦掉重来。'],
+['遇到顺风，向前飞 2 格！','发现一条彩虹航线，向前飞 3 格！','收到一颗心动星，再飞 1 格！']]
+const tasks=play?[["慢吻：面对面坐好，先亲嘴唇，再亲耳后和颈侧。每换一个部位，问对方想不想继续。", "脱衣游戏：各选一件现在愿意脱掉的衣服，自己脱，或明确请对方帮忙。不想脱就换牌。", "手心引路：让对方牵着你的手，带到想被摸的地方，顺便示范喜欢的力度。", "贴身按摩：让对方趴好，先按摩肩背，再问能否摸腰和臀部。不用往下继续。"], ["面对面：一方仰卧，另一方在上，用手或前臂支撑自己的重量。先停在双方舒服的位置，再决定是否开始插入。", "侧卧拥抱：两人朝同一方向侧躺，后方的人贴近对方背部。先调整髋部和腿的位置，再问要不要插入。", "上位控节奏：一方仰卧，另一方跨坐在上面，由上方的人决定要不要插入、深浅和节奏。", "床边：接收方仰躺在床边，另一方站在床边。高度不合或腰腿不舒服就换牌，不要勉强。", "坐姿相拥：一方坐在稳固的床沿，另一方面对面跨坐。先拥抱接吻，再由双方决定要不要继续到插入。"], ["用手：对方明确说想要时，用手抚摸外阴或阴茎，让被碰的一方直接说喜欢的力度和速度。", "口交邀请：问对方想不想给或接受口交。双方都愿意才开始，由接受的一方随时决定暂停。", "互相自慰：各自抚摸自己的身体，愿意的话让对方看；不必碰彼此，也不需要以高潮结束。", "节奏交换：先由一方示范自己喜欢的触摸方式，换另一方照着做，再互换。身体部位由接受的一方决定。"], ["停一轮：把手机放下，问一句「继续、慢一点，还是就到这？」只要有一人想停就停。", "交换反馈：各说一句「刚才我喜欢……」和一句「下次我想……」。不想聊时可以直接跳过。", "想结束的话，各选一个：抱一会儿、喝水、清理一下或自己待一会儿。"],dayTasks[4]]:after?[["轮流用一句直白的话邀请对方亲热。对方可以答「想」「想换一种」或「今天不想」。只说也算完成。", "双方愿意的话，选一个你们都舒服的方式亲吻。停下来问：想继续、慢一点，还是就到这里？", "想聊的话，各选一个词：接吻、抚摸、脱衣或性爱。告诉对方你今晚最想停在哪一步。", "各说一个自己愿意被亲吻或抚摸的部位，也说一个今天不想被碰的部位。只讨论，不用示范。", "如果双方都想继续亲热，轮流说出自己想主动做什么、又想让对方怎么回应。不必真的做。"], ["性爱时，你更喜欢自己先提出想法，还是被对方邀请？哪种开场最让你心动？", "聊聊你最喜欢的前戏。什么会让你放松，什么会让你立刻出戏？", "有没有一种性爱姿势让你觉得舒服或特别亲密？只描述你喜欢的地方，不用现场尝试。", "说一件你有过的性幻想。也可以只说偏好，不必讲具体内容。听的那个人先问：这只是想象，还是你想讨论的可能性？", "你想怎么告诉对方自己快到高潮，或者不想把高潮当目标？说出一句你觉得自然的话。", "你更想要什么样的节奏：慢一点、对方主动一点，还是边做边沟通？说说什么时候会改变主意。"], ["各说一件想尝试的、只想聊聊的、暂时不想的事。不用追问理由。", "练习三句话：「继续」「慢一点」「停」。听到「停」就停下来，不用等一局结束。", "如果对方忽然安静、僵住或犹豫，你会怎么确认他们还想不想继续？练习用一句话问。", "聊聊要走到性爱之前，需要先商量哪些事，例如避孕、屏障保护和隐私。不用在游戏里做决定。", "选一个只有你们懂的邀请暗号，再说清楚：暗号只是询问，不是同意。", "各挑一个想保留给自己的话题。确认不记录、不拍摄，也不转述对方的答案。"], ["亲密后你更想抱一会儿、喝水、说说感受，还是自己静一会儿？各选一个。", "说一句当对方说「不想继续」时，你希望自己怎么回应。", "一人说一个刚才喜欢的细节，另一人只听，不评判。愿意的话再交换。", "约好明天用一句什么话确认彼此感觉还好。今晚不想聊也可以。", "如果今晚只想相拥入睡，就把这张当成收尾。双方都可以先退出，不扣分。"],dayTasks[4]]:night?[
+['问问对方想要一个额头吻、脸颊吻，还是一个轻轻的吻。把选择权交给对方。','从背后抱住对方，轻声说说你第一次想吻对方的瞬间。','关掉屏幕，放一首慢歌。搂着彼此跳完第一段。','和对方额头相抵，慢慢呼吸三次。想亲吻的话，先问一句「可以吗？」','十指相扣，轻吻对方的手背，再告诉对方你最喜欢这双手做什么。','把一个长吻拆成三个短吻。每次停下来，都等对方主动靠近。','请对方选一个舒服的姿势，帮对方轻揉肩颈一分钟。','抱住对方，轮流在彼此耳边说一句只有今晚才能听到的情话。','让对方选一首歌，在副歌响起时交换一个吻。','面对面坐近一点，请对方示范最喜欢的拥抱方式，再照着做一次。'],
+['你最喜欢我怎样主动表达「我想吻你」？','哪一次独处让你觉得我们之间的气氛突然变了？','你希望我在亲密时刻多问你一句什么？','有什么亲密举动是你喜欢、却一直不好意思主动提的？','第一次接吻之前，你心里想的是什么？如果还没有，你期待怎样的氛围？','你更喜欢一个突然的拥抱，还是一句直白的邀请？为什么？','你觉得我什么时候最有吸引力？描述一个具体画面。','哪句情话会让你心跳加快？哪一句你听了只想笑？','两个人独处时，你希望哪些事情一定要先征求你的同意？','如果今晚能重演我们的一段回忆，你会选哪一幕？想改哪个细节？'],
+['模拟初次约会的最后一分钟。试着用一句话让对方想再多留一会儿。','面对面靠近，保持眼神交流十五秒。结束时，说出刚才脑海里闪过的一句话。','轮流说出「我喜欢你靠近时……」，把这句话补完。','假装正在热闹的派对上，只用眼神邀请对方和你单独出去走走。','各想一个今晚想收到的吻，用三个词描述，让对方猜。','交换角色，模仿对方撒娇或调情时的语气。','选一句平常的话，分别用害羞、认真和暧昧的语气说给对方听。','用最小的声音说一句心动告白，让对方凑近听。','假装是久别重逢的恋人，用十秒钟演出见面时的第一幕。','同时说出今晚更想要「长吻」还是「慢舞」。选得一样就一起试试。'],
+['把灯调暗一点，选一首属于你们的深夜情歌。','送对方一张睡前按摩券，时间和部位由双方商量。','写一句暧昧的晚安留言，折起来交给对方睡前拆开。','对方来选接下来的约会气氛。烛光聊天、沙发依偎或一起慢舞？','把手机放在一边，给彼此一分钟不被打扰的拥抱。','设计一个只有你们懂的「我想亲亲」暗号，再试用一次。','请对方为下一次约会挑一套你穿的衣服，说说为什么想看你这样穿。','一起定一个暂停暗号，再各自说出一件今晚想尝试的小事。','给对方起一个只在两人独处时使用的昵称，试着轻声叫一次。','邀请对方为今晚的约会选一个结尾。一个吻、一场深聊，还是相拥入睡？'],
+dayTasks[4]]:dayTasks
+const route=[-1,0,1,4,2,3,0,1,2,4,0,3,1,2,0,4,1,3,0,2,1,4,0,-1],finish=route.length-1
+const icon=id=>'<svg viewBox="0 0 64 64" aria-hidden="true"><use href="#'+id+'"/></svg>'
+const tiles=route.map((type,i)=>{
+ const t=document.createElement('div')
+ const [col,row]=i<6?[1,6-i]:i<=12?[i-4,1]:i<=17?[8,i-11]:[25-i,6]
+ t.style.gridArea=row+'/'+col
+ t.className='tile '+(i===0?'start':i===finish?'end':colors[type])
+ t.innerHTML=i===0?'起点':i===finish?icon('flag')+'<span>终点</span>':'<small>'+i+'</small>'+icon(icons[type])
+ if(type>=0)t.title=labels[type]
+ board.append(t);return t
+})
+$('.legend').innerHTML=labels.map((l,i)=>'<span>'+icon(icons[i])+l+'</span>').join('')
+const storageKey=play?'love-flight-play1':after?'love-flight-after1':night?'love-flight-night1':'love-flight1'
+let state={names:['小兔','小熊'],sound:true,pos:[0,0],step:0,die:5,pending:null,win:false,used:[[],[],[],[],[]]}
+try{Object.assign(state,JSON.parse(localStorage.getItem(storageKey)))}catch{}
+let busy=false,audio
+const player=()=>state.step%2, save=()=>{try{localStorage.setItem(storageKey,JSON.stringify(state))}catch{}}
+const safe=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const name=i=>safe(state.names[i])
+function tone(freq,duration=.14){
+ if(!state.sound || !window.AudioContext)return
+ audio??=new AudioContext()
+ if(audio.state==='suspended')audio.resume()
+ const osc=audio.createOscillator(),gain=audio.createGain()
+ osc.frequency.value=freq;gain.gain.value=.075;gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration)
+ osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+duration)
+}
+function drawDie(n){
+ const dots=[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]][n-1]
+ dice.innerHTML='<g transform="rotate(11 50 50)"><rect x="10" y="10" width="80" height="83" rx="19" fill="#d5e1f4" stroke="#b6cae7" stroke-width="2"/><rect x="10" y="6" width="80" height="78" rx="19" fill="white" stroke="#c4d5ed" stroke-width="2.5"/>'+dots.map(d=>'<circle cx="'+(29+d%3*21)+'" cy="'+(24+Math.floor(d/3)*21)+'" r="'+(n===1?11:7)+'" fill="#ff6185"/>').join('')+'</g>'
+ dice.setAttribute('aria-label','骰子 '+n+' 点')
+}
+function render(){
+ const p=player()
+ $('#round').textContent=String(Math.floor(state.step/2)+1).padStart(2,'0')
+ document.querySelectorAll('.pawn').forEach(a=>a.remove())
+ $('.players').innerHTML=state.pos.map((pos,i)=>{
+ const pawn=document.createElement('div');if(busy&&i!==p)pawn.style.animation='none';pawn.className='pawn '+(pos===state.pos[1-i]?'pair'+i:'');pawn.innerHTML=icon('av'+i);tiles[pos].append(pawn)
+ return '<button class="player '+colors[i]+(p===i?' active':'')+'" title="修改昵称" '+(busy?'disabled':'')+'>'+icon('av'+i)+'<div class="details"><div class="row"><strong>'+name(i)+'</strong>'+(p===i?'<span class="tag">'+(state.win?'获胜':'行动中')+'</span>':'')+'</div><div class="meter"><div class="track"><div style="width:'+pos/finish*100+'%"></div></div>'+pos+' / '+finish+'</div></div></button>'
+ }).join('')
+ document.querySelectorAll('.player').forEach((b,i)=>b.onclick=()=>rename(i))
+ $('#turn').innerHTML=(state.win?'恭喜 ':busy?'正在飞行 · ':'轮到 ')+'<b class="'+colors[p]+'">'+name(p)+'</b>'+(state.win?' 获胜':busy?'':' 啦！')
+ roll.disabled=busy;$('#reset').disabled=busy;$('#help').disabled=busy;$('#mode').disabled=busy
+ $('#roll span').textContent=state.win?'再来一局':busy?'飞行中…':'掷骰子'
+ drawDie(state.die);soundUI()
+}
+function soundUI(){
+ $('#sound').title=state.sound?'关闭音效':'开启音效'
+ $('#sound').setAttribute('aria-label',$('#sound').title)
+ $('#sound').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9H7L12 5V19L7 15H3Z"/><path d="'+(state.sound?'M16 8Q20 12 16 16M19 5Q26 12 19 19':'M16 9L22 15M16 15L22 9')+'"/></svg>'
+}
+$('#sound').onclick=()=>{state.sound=!state.sound;save();soundUI();tone(780)}
+function modal(html,buttons){
+ dialog.innerHTML=html
+ buttons.forEach(([title,action],i)=>{
+ const b=document.createElement('button');b.textContent=title;b.className=i?'secondary':'primary'
+ b.onclick=()=>{dialog.close();action?.()};dialog.append(b)
+ })
+ if(!dialog.open)dialog.showModal()
+}
+dialog.oncancel=e=>{if(state.pending||dialog.querySelector('.gate'))e.preventDefault()}
+function rename(i){
+ modal(icon('av'+i)+'<h2>修改昵称</h2><input aria-label="昵称" maxlength="5" value="'+name(i)+'">',[['保存',()=>{state.names[i]=$('dialog input').value.trim()||state.names[i];save();render()}],['取消']])
+ $('dialog input').select();$('dialog input').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('dialog .primary').click()}
+}
+$('#help').onclick=()=>modal(icon('mail')+'<h2>怎么玩？</h2><div class="rules"><p>两人共用一台设备，点击头像可改昵称。小兔一方先手，双方各走一次为一回合。</p><p>轮流掷骰子，从左下角起点沿数字前进。落格后抽一张互动卡，双方都愿意再做，随时可以换题或跳过。</p><p>幸运星可额外前进一次，不再触发落格事件。先到达或越过第 23 格终点的一方获胜。</p><p>本局进度自动保存在当前浏览器。</p></div>',[['知道啦']])
+function restart(){Object.assign(state,{pos:[0,0],step:0,win:false,die:5,pending:null});save();render()}
+$('#reset').onclick=()=>modal(icon('flag').replace('<svg ','<svg style="background:#ff789b;border-radius:16px" ')+'<h2>重新开始？</h2><p>本局进度会清空，保留双方昵称。</p>',[['重新开始',restart],['继续游戏']])
+function pick(type){
+ let used=state.used[type]
+ if(used.length>=tasks[type].length)used=state.used[type]=used.slice(-1)
+ const available=tasks[type].map((_,i)=>i).filter(i=>!used.includes(i))
+ const index=available[Math.floor(Math.random()*available.length)]
+ used.push(index);state.pending={type,index};save();card()
+}
+function card(){
+ const {type,index}=state.pending
+ modal(icon(icons[type])+'<h2 class="'+colors[type]+'" style="color:var(--c)">'+labels[type]+'</h2><p>'+name(player())+' · 掷出 '+state.die+' 点 · 第 '+state.pos[player()]+' 格</p><p class="task">'+tasks[type][index]+'</p>'+(play&&type!==4?'<p>先问对方愿不愿意。答应了也可以随时停。</p>':''),type===4?[['继续飞行',async()=>{state.pending=null;await move([2,3,1][index]);if(!checkWin())next()}]]:[['完成，换下一位',next],['换一题',()=>pick(type)],['跳过',next],...(after?[['退出 18+ 模式',()=>goMode('day')]]:[])])
+}
+function next(){state.step++;state.pending=null;busy=false;save();render()}
+function checkWin(){
+ if(state.pos[player()]<finish)return false
+ state.win=true;busy=false;save();render()
+ ;[523,659,784,1046].forEach((n,i)=>setTimeout(()=>tone(n,.35),i*140))
+ modal(icon('av'+player())+'<h2>'+name(player())+' 率先抵达！</h2><p>第 '+(Math.floor(state.step/2)+1)+' 回合到达终点。<br>一起选个下一次约会的目的地吧！</p>',[['再来一局',restart],['查看棋盘']]);return true
+}
+const delay=t=>new Promise(resolve=>setTimeout(resolve,t))
+async function move(n){
+ busy=true;const p=player()
+ for(let i=0;i<n&&state.pos[p]<finish;i++){state.pos[p]++;render();tone(440+i*60);await delay(245)}
+}
+roll.onclick=async()=>{
+ if(busy)return
+ if(state.win)return restart()
+ busy=true;render();dice.classList.add('spin')
+ for(let i=0;i<8;i++){drawDie(i%6+1);tone(330+i*35,.065);await delay(75)}
+ dice.classList.remove('spin');state.die=Math.floor(Math.random()*6)+1;drawDie(state.die);await delay(270)
+ await move(state.die)
+ if(!checkWin())pick(route[state.pos[player()]])
+}
+function goMode(value){
+ const target=new URL(location.href)
+ target.searchParams.set('mode',value)
+ location.href=target.href
+}
+const activeMode=play?'play':after?'after':night?'night':'day'
+const modes=[
+ ['day','甜蜜版','💗','轻松互动、真心话和默契挑战','#ffe6f1','#9d3359'],
+ ['night','成人夜场','☾','亲吻、拥抱与暧昧互动','#eae5ff','#614492'],
+ ['after','深夜私语','✦','聊偏好、幻想和彼此的边界','#f6e4ff','#784295'],
+ ['play','亲密实战','♥','具体的双人动作与亲密挑战','#fbe4ef','#98375b']
+]
+const modeTrigger=$('#mode')
+modeTrigger.textContent='选择模式 ▾'
+modeTrigger.setAttribute('aria-haspopup','dialog')
+modeTrigger.onclick=()=>{
+ const cards=modes.map(([key,title,symbol,desc,bg,fg])=>{
+  const selected=key===activeMode
+  return '<button type="button" class="mode-card" data-mode="'+key+'"'+(selected?' aria-current="true"':'')+'><span class="mode-card-icon" aria-hidden="true" style="--mode-bg:'+bg+';--mode-fg:'+fg+'">'+symbol+'</span><span class="mode-card-copy"><span class="mode-card-title">'+title+(key==='day'?'':' <span class="mode-card-age">18+</span>')+'</span><span class="mode-card-desc">'+desc+'</span></span><span class="mode-card-end"'+(selected?'':' aria-hidden="true"')+'>'+(selected?'当前':'›')+'</span></button>'
+ }).join('')
+ modal('<section class="mode-sheet" aria-labelledby="mode-title"><div class="mode-sheet-head"><div><h2 id="mode-title">选择模式</h2><p>四种玩法，进度分别保存。</p></div><button class="mode-close" type="button" aria-label="关闭模式选择">×</button></div><div class="mode-grid">'+cards+'</div><p class="mode-foot">标有 18+ 的模式需要双方确认成年、自愿。</p></section>',[])
+ const close=$('.mode-close')
+ dialog.setAttribute('aria-labelledby','mode-title')
+ dialog.addEventListener('close',()=>{dialog.removeAttribute('aria-labelledby');modeTrigger.focus()},{once:true})
+ close.onclick=()=>dialog.close()
+ close.focus()
+ dialog.querySelectorAll('.mode-card').forEach(btn=>btn.onclick=()=>btn.dataset.mode===activeMode?dialog.close():goMode(btn.dataset.mode))
+}
+const pageTitle=play?'亲密实战':after?'深夜私语':night?'成人夜场':'甜蜜版'
+document.title='心动飞行棋 · '+pageTitle
+function enter(){render();if(state.pending)card()}
+if(night){
+ const blurb=play?'会抽到具体的前戏、口交和体位卡。入场不代表同意任意一张卡；每张都先问。若涉及插入，先商量避孕和防护，不舒服就停。':after?'本模式会提到性爱、性幻想和身体界限。卡片只是邀请，不是必须完成的任务。':'今晚有亲吻、拥抱和私密问答。'
+ modal('<span class="badge">18+</span><h2>心动飞行棋 · '+pageTitle+'</h2><p>'+blurb+'<br>每一次互动都要双方愿意，随时可以换题、跳过或退出。</p><label class="gate"><input type="checkbox">玩家一 · 我已满 18 岁，自愿参与</label><label class="gate"><input type="checkbox">玩家二 · 我已满 18 岁，自愿参与</label>',[['进入'+pageTitle,enter],['返回甜蜜版',()=>goMode('day')]])
+ const confirmButton=$('dialog .primary')
+ confirmButton.disabled=true
+ document.querySelectorAll('.gate input').forEach(c=>c.onchange=()=>{confirmButton.disabled=document.querySelectorAll('.gate input:checked').length!==2})
+ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+}else enter()
+</script></body></html>
